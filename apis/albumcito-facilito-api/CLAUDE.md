@@ -20,7 +20,9 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Package manager**: pnpm (workspace, root `pnpm-workspace.yaml`)
 - **Task runner**: turbo (root `turbo.json`)
 - **Test runner**: vitest (`vitest run`)
-- **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).- **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
+- **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
+- **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3000`.
+- **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
 - **Formatter**: Prettier (`.prettierrc`)
 
 ## Development
@@ -60,6 +62,15 @@ src/
     albums.controller.ts # GET /albums, GET /albums/:id, GET /albums/:id/stickers
     albums.service.ts    # in-memory album/sticker data
     album.dto.ts       # Album and Sticker interfaces
+  auth/            # Authentication module
+    auth.module.ts     # AuthModule (imports UsersModule)
+    auth.controller.ts # POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me
+    auth.service.ts    # signup/login/logout/me logic, JWT sign/verify
+    jwt.util.ts        # JWT sign/verify helpers (HS256, JWT_SECRET env)
+  users/           # Users module
+    users.module.ts    # UsersModule (provides UsersService)
+    users.service.ts   # in-memory user store, findByEmail, create, validatePassword
+    user.dto.ts        # User, CreateUserDto, LoginDto interfaces
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.

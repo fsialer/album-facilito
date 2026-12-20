@@ -5,6 +5,12 @@ import Home from './page';
 
 vi.mock('@/lib/api', () => ({
   fetchAlbums: vi.fn(),
+  isAuthenticated: vi.fn(() => Promise.resolve(false)),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: vi.fn(() => ({ push: vi.fn(), replace: vi.fn() })),
+  usePathname: vi.fn(() => '/'),
 }));
 
 import { fetchAlbums } from '@/lib/api';

@@ -43,6 +43,7 @@ Run these from `apps/albumcito-facilito-app/` (or via `pnpm --filter @albumcito-
 ### Environment variables
 
 - `NEXT_PUBLIC_API_URL` — base URL of the backend API (default `http://localhost:3001`).
+- `JWT_SECRET` (backend only) — secret for signing/verifying JWTs (dev fallback provided).
 
 ### Project conventions
 
@@ -50,8 +51,8 @@ Run these from `apps/albumcito-facilito-app/` (or via `pnpm --filter @albumcito-
 - When the backend adds, renames, or removes endpoints, update this frontend accordingly and note it here.
 - Add tests for new UI flows (Vitest + React Testing Library) and run them before pushing.
 - Add new user flows as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
-- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home, lists Cody's albums), `src/app/album/[id]/page.tsx` (album stickers, client component), `src/app/albums/album-list.tsx` and `src/app/albums/album-stickers.tsx` (client components), `src/app/globals.css` (Tailwind v4), `src/app/error.tsx` (error boundary).
-- `src/lib/api.ts` — API client (`fetchAlbums`, `fetchAlbum`, `fetchAlbumStickers`) consuming `NEXT_PUBLIC_API_URL`.
+- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home, lists Cody's albums), `src/app/auth-nav.tsx` (auth navigation), `src/app/signup/page.tsx` (signup form), `src/app/login/page.tsx` (login form), `src/app/[username]/page.tsx` (dashboard), `src/app/album/[id]/page.tsx` (album stickers, client component), `src/app/albums/album-list.tsx` and `src/app/albums/album-stickers.tsx` (client components), `src/app/globals.css` (Tailwind v4), `src/app/error.tsx` (error boundary).
+- `src/lib/api.ts` — API client (`fetchAlbums`, `fetchAlbum`, `fetchAlbumStickers`, `signup`, `login`, `logout`, `me`, `isAuthenticated`) consuming `NEXT_PUBLIC_API_URL` with `credentials: 'include'`.
 - Import alias `@/*` maps to `./src/*`.
 
 See the root `CLAUDE.md` for the full product overview, repository layout, and monorepo scripts.
