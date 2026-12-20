@@ -10,10 +10,10 @@ The application has two pieces:
    - User interface for browsing the album, marking stickers as collected, and managing the sticker collection.
    - See `apps/albumcito-facilito-app/CLAUDE.md` for project-specific details.
 
-2. **Backend API** — `services/albumcito-facilito-api`
+2. **Backend API** — `apis/albumcito-facilito-api`
    - API that serves album and sticker data and handles users' collection state (owned vs. missing stickers).
    - Built with **NestJS** (TypeScript, Express adapter), vitest for tests, ESLint for lint.
-   - See `services/albumcito-facilito-api/CLAUDE.md` for project-specific details.
+   - See `apis/albumcito-facilito-api/CLAUDE.md` for project-specific details.
 
 ## Repository layout
 
@@ -23,7 +23,7 @@ album-facilito/
 ├── apps/
 │   └── albumcito-facilito-app/    # frontend application
 │       └── CLAUDE.md
-└── services/
+└── apis/
     └── albumcito-facilito-api/    # backend API
         └── CLAUDE.md                   
 ```
@@ -35,23 +35,27 @@ album-facilito/
 This repository is a [Turborepo](https://turbo.build) monorepo managed with [pnpm](https://pnpm.io) workspaces.
 
 - Package manager: **pnpm** (`>=12`), declared via `packageManager` in the root `package.json` and a `pnpm-lock.yaml` at the root.
-- Workspaces are declared in `pnpm-workspace.yaml` and cover every package under `apps/` and `services/`:
+- Workspaces are declared in `pnpm-workspace.yaml` and cover every package under `apps/` and `apis/`:
   ```yaml
   packages:
     - "apps/*"
-    - "services/*"
+    - "apis/*"
   ```
 - Task orchestration is handled by **turbo** (v2.11.17), configured in `turbo.json` with a `pipeline` (`build`, `dev`, `test`, `lint`). Install turbo once at the root:
   ```bash
   pnpm add turbo --save-dev --workspace-root
   ```
 
+### Testing
+
+Unit and BDD/Gherkin tests run under **vitest** (`vitest run`) in every workspace. Gherkin feature files live under `features/*.feature` in each workspace and are executed via **Cucumber.js** (`@cucumber/cucumber`), so `pnpm test` covers both unit specs and BDD scenarios. New user flows should be added as Gherkin features plus step definitions.
+
 ### Workspaces
 
 | Workspace | Path | Purpose |
 |-----------|------|---------|
 | Frontend application | `apps/albumcito-facilito-app` | UI for browsing the album, marking stickers as collected, managing the collection |
-| Backend API | `services/albumcito-facilito-api` | API serving album/sticker data and users' collection state (owned vs. missing stickers) |
+| Backend API | `apis/albumcito-facilito-api` | API serving album/sticker data and users' collection state (owned vs. missing stickers) |
 
 Each piece is its own project with its own `package.json`, dependencies, and commands. Start in the project folder you want to work on and read its `CLAUDE.md` for setup, scripts, and conventions.
 
@@ -93,4 +97,4 @@ To run a command in a single workspace, use `pnpm --filter <name> <script>` from
 
 ### Cross-cutting changes
 
-When making changes that touch both pieces (for example, a new sticker field), update the backend API first, then the frontend, and keep the two `CLAUDE.md` files in sync. Keep the API contract (routes, request/response shapes, error format) consistent between `services/albumcito-facilito-api` and `apps/albumcito-facilito-app`.
+When making changes that touch both pieces (for example, a new sticker field), update the backend API first, then the frontend, and keep the two `CLAUDE.md` files in sync. Keep the API contract (routes, request/response shapes, error format) consistent between `apis/albumcito-facilito-api` and `apps/albumcito-facilito-app`.
