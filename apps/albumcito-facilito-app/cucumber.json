@@ -6,7 +6,10 @@
     "src/bdd/step-definitions/home.steps.tsx",
     "--import",
     "src/bdd/step-definitions/albums.steps.tsx",
+    "--import",
+    "src/bdd/step-definitions/auth.steps.tsx",
     "features/home.feature",
-    "features/albums.feature"
+    "features/albums.feature",
+    "features/auth.feature"
   ]
 }
