@@ -6,7 +6,7 @@ Part of the [Albumcito Facilito](../../../CLAUDE.md) application: an application
 
 The frontend application is the user interface for browsing the album, marking stickers as collected, and managing the sticker collection (owned vs. missing stickers).
 
-It is one of the two pieces of the application, alongside the backend API at `services/albumcito-facilito-api`.
+It is one of the two pieces of the application, alongside the backend API at `apis/albumcito-facilito-api`.
 
 ## Location
 
@@ -24,7 +24,7 @@ It is one of the two pieces of the application, alongside the backend API at `se
 - **React:** 19
 - **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS v4
-- **Testing:** Vitest + React Testing Library + jsdom
+- **Testing:** Vitest + React Testing Library + jsdom for unit tests; **Cucumber.js** (`@cucumber/cucumber`) + **tsx** for Gherkin/BDD feature specs under `features/*.feature`, executed through vitest (`vitest run`).
 - **Linting:** ESLint with `eslint-config-next`
 - **Package manager:** pnpm (workspace, declared at the monorepo root)
 
@@ -46,10 +46,12 @@ Run these from `apps/albumcito-facilito-app/` (or via `pnpm --filter @albumcito-
 
 ### Project conventions
 
-- Consume the backend API at `services/albumcito-facilito-api`; keep the API contract in sync with the backend CLAUDE.md.
+- Consume the backend API at `apis/albumcito-facilito-api`; keep the API contract in sync with the backend CLAUDE.md.
 - When the backend adds, renames, or removes endpoints, update this frontend accordingly and note it here.
 - Add tests for new UI flows (Vitest + React Testing Library) and run them before pushing.
-- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home), `src/app/globals.css` (Tailwind v4).
+- Add new user flows as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
+- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home, lists Cody's albums), `src/app/album/[id]/page.tsx` (album stickers, client component), `src/app/albums/album-list.tsx` and `src/app/albums/album-stickers.tsx` (client components), `src/app/globals.css` (Tailwind v4), `src/app/error.tsx` (error boundary).
+- `src/lib/api.ts` — API client (`fetchAlbums`, `fetchAlbum`, `fetchAlbumStickers`) consuming `NEXT_PUBLIC_API_URL`.
 - Import alias `@/*` maps to `./src/*`.
 
 See the root `CLAUDE.md` for the full product overview, repository layout, and monorepo scripts.

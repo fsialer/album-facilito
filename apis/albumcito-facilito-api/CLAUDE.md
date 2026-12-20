@@ -20,7 +20,7 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Package manager**: pnpm (workspace, root `pnpm-workspace.yaml`)
 - **Task runner**: turbo (root `turbo.json`)
 - **Test runner**: vitest (`vitest run`)
-- **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
+- **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).- **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
 - **Formatter**: Prettier (`.prettierrc`)
 
 ## Development
@@ -42,6 +42,7 @@ The API listens on `PORT` (env var) or defaults to `3000`. Entry point: `src/mai
 - Keep API contracts (routes, request/response shapes, error format) documented here or in a Postman collection beside the code.
 - Changes that affect the frontend (new fields, renamed endpoints, new status codes) require a matching update in `apps/albumcito-facilito-app`.
 - Add tests for new endpoints and run them before pushing.
+- Add new API behaviors as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
 - NestJS packages (`@nestjs/core`, `@nestjs/common`, `@nestjs/testing`, `@nestjs/cli`, `@nestjs/schematics`, `@nestjs/platform-express`) share the same major version; bump them together.
 - Import paths use `.js` extensions (ESM style), e.g. `./app.module.js`.
 
@@ -50,10 +51,15 @@ The API listens on `PORT` (env var) or defaults to `3000`. Entry point: `src/mai
 ```
 src/
   main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT
-  app.module.ts    # Root NestJS module
+  app.module.ts    # Root NestJS module (imports AlbumsModule)
   app.controller.ts# Example controller with a GET route
   app.service.ts   # Example injectable service
   app.controller.spec.ts  # vitest test for the controller
+  albums/          # Albums feature module
+    albums.module.ts   # AlbumsModule (controller + service)
+    albums.controller.ts # GET /albums, GET /albums/:id, GET /albums/:id/stickers
+    albums.service.ts    # in-memory album/sticker data
+    album.dto.ts       # Album and Sticker interfaces
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.
