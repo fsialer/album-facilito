@@ -1,0 +1,19 @@
+{
+  "name": "albumcito-facilito",
+  "private": true,
+  "description": "Album of Cody sticker collection tracker — monorepo with frontend app and backend API",
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "2.11.17"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "pnpm": ">=12"
+  }
+}
