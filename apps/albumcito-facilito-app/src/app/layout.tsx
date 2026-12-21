@@ -1,7 +1,6 @@
-import type { ViewportProps } from 'next';
 import './globals.css';
 
-export const viewport: ViewportProps = {
+export const viewport = {
   title: "Cody's Albums",
   description: 'Browse Cody’s sticker albums and complete the collection.',
 };

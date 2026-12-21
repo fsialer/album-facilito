@@ -32,10 +32,10 @@ function StickerCard({ sticker, albumId }: StickerCardProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-1 transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-md">
       <button
         onClick={handleLike}
-        className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors ${
+        className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors transition-transform duration-200 active:scale-95 ${
           liked
             ? 'border-2 border-emerald-500 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
             : 'border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
@@ -69,10 +69,10 @@ function AlbumCard({ album }: AlbumCardProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-1 transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-md">
       <button
         onClick={handleLike}
-        className={`px-3 py-1 rounded-lg border font-medium transition-colors ${
+        className={`px-3 py-1 rounded-lg border font-medium transition-colors transition-transform duration-200 active:scale-95 ${
           liked
             ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
             : 'border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
@@ -86,7 +86,7 @@ function AlbumCard({ album }: AlbumCardProps) {
 }
 
 export function EngagementSections() {
-  const [topStickers, setTopStickers] = useState<{ id: number; number: number; likeCount: number }[]>([]);
+  const [topStickers, setTopStickers] = useState<{ id: number; number: number; albumId: number; likeCount: number }[]>([]);
   const [topAlbums, setTopAlbums] = useState<{ id: number; title: string; likeCount: number }[]>([]);
   const [loading, setLoading] = useState(true);
 

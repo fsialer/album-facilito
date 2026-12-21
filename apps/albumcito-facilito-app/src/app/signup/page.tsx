@@ -75,7 +75,7 @@ export default function SignupPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              minLength="6"
+              minLength={6}
               className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
             />
           </div>

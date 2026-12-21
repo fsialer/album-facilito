@@ -30,11 +30,7 @@ function SignupPageStandIn() {
         {error && <p data-testid="signup-error" className="error">{error}</p>}
         <button type="submit">Create account</button>
       </form>
-<<<<<<< HEAD
       {submitted && <p data-testid="signup-redirect">Redirecting to onboarding…</p>}
-=======
-      {submitted && <p data-testid="signup-redirect">Redirecting to login…</p>}
->>>>>>> main
     </div>
   );
 }
