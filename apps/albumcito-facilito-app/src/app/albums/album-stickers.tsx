@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { fetchMyStickers } from '@/lib/api';
 import { StickerOverlay } from '@/app/albums/sticker-overlay';
+import { ShareButton } from '@/app/albums/share-button';
 
 export interface AlbumStickersProps {
   stickers: { id: number; number: number; albumId: number }[];
@@ -37,7 +38,7 @@ export function AlbumStickers({ stickers }: AlbumStickersProps) {
           return (
             <li
               key={sticker.id}
-              className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors cursor-pointer ${
+              className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors cursor-pointer relative ${
                 isOwned
                   ? 'border-2 border-emerald-500 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
                   : 'border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
@@ -48,6 +49,12 @@ export function AlbumStickers({ stickers }: AlbumStickersProps) {
               }}
             >
               {sticker.number}
+              <ShareButton
+                size="compact"
+                url={`${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/album/${sticker.albumId}?sticker=${sticker.id}`}
+                title={`Cody's Sticker #${sticker.number}`}
+                label="Share sticker"
+              />
             </li>
           );
         })}
