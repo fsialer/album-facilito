@@ -56,3 +56,8 @@ Run these from `apps/albumcito-facilito-app/` (or via `pnpm --filter @albumcito-
 - Import alias `@/*` maps to `./src/*`.
 
 See the root `CLAUDE.md` for the full product overview, repository layout, and monorepo scripts.
+
+## Agent usage
+
+For frontend development work (writing or modifying React Next.js components, pages, layouts, API client code, tests, or Gherkin/BDD flows), invoke the `frontend-nextjs` subagent (type `/frontend-nextjs`). It is self-contained with all project conventions and skills.
+

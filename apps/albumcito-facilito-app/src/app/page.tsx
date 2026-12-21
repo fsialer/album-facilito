@@ -1,6 +1,7 @@
 import { fetchAlbums } from '@/lib/api';
 import { AlbumList } from '@/app/albums/album-list';
 import { EngagementSections } from '@/app/albums/engagement-sections';
+import { RandomStickerButton } from '@/app/albums/random-sticker-button';
 import { AuthNav } from '@/app/auth-nav';
 
 // Cody's albums come from the external API at request time; never prerender
@@ -29,6 +30,7 @@ export default async function Home() {
         </div>
         <AlbumList albums={albums} />
         <EngagementSections />
+        <RandomStickerButton />
       </main>
     </div>
   );

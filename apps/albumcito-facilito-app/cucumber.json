@@ -12,10 +12,16 @@
     "src/bdd/step-definitions/onboarding.steps.tsx",
     "--import",
     "src/bdd/step-definitions/engagement.steps.tsx",
+    "--import",
+    "src/bdd/step-definitions/about.steps.tsx",
+    "--import",
+    "src/bdd/step-definitions/random-sticker.steps.tsx",
     "features/home.feature",
     "features/albums.feature",
     "features/auth.feature",
     "features/onboarding.feature",
-    "features/engagement.feature"
+    "features/engagement.feature",
+    "features/about.feature",
+    "features/random-sticker.feature"
   ]
 }

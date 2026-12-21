@@ -87,6 +87,15 @@ export class AlbumsService {
     return { ...sticker, likeCount: this.stickerLikes.get(stickerId) ?? 0 };
   }
 
+  /** Returns one sticker chosen at random from the collection, or undefined if empty. */
+  findRandomSticker(): Sticker | undefined {
+    if (STICKERS.length === 0) {
+      return undefined;
+    }
+    const random = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+    return { ...random, likeCount: this.stickerLikes.get(random.id) ?? 0 };
+  }
+
   /** Top stickers ordered by like count descending. */
   findTopStickers(): Sticker[] {
     return STICKERS.map((sticker) => ({

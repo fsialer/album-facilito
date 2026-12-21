@@ -149,6 +149,13 @@ export async function fetchTopStickers(): Promise<Sticker[]> {
   return (await request('/albums/top-stickers')) as Sticker[];
 }
 
+export async function fetchRandomSticker(): Promise<Sticker> {
+  if (isBuild) {
+    return { id: 1, albumId: 1, number: 1 };
+  }
+  return (await request('/albums/random-sticker')) as Sticker;
+}
+
 export async function fetchLikedAlbums(): Promise<Album[]> {
   if (isBuild) {
     return [];
