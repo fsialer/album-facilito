@@ -3,6 +3,9 @@ export interface User {
   email: string;
   name: string;
   passwordHash: string;
+  onboarding: boolean | null;
+  createdAt: number;
+  onboardingCompletedAt: number | null;
 }
 
 export interface CreateUserDto {

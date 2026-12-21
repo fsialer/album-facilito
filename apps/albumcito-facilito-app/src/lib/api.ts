@@ -9,6 +9,7 @@ export interface Album {
   id: number;
   title: string;
   description?: string;
+  likeCount?: number;
 }
 
 export interface Sticker {
@@ -16,6 +17,7 @@ export interface Sticker {
   albumId: number;
   number: number;
   imageUrl?: string;
+  likeCount?: number;
 }
 
 export interface User {
@@ -105,6 +107,90 @@ export async function me(): Promise<User> {
     return { id: '1', email: 'user@example.com', name: 'User' };
   }
   return (await request('/auth/me')) as User;
+}
+
+<<<<<<< HEAD
+export async function fetchMyStickers(): Promise<Sticker[]> {
+  if (isBuild) {
+    return [];
+  }
+  const result = await request('/collections/me');
+  return (result as { stickers: Sticker[] }).stickers;
+}
+
+export async function addStickerToCollection(stickerId: number): Promise<{ stickers: Sticker[] }> {
+  if (isBuild) {
+    return { stickers: [] };
+  }
+  return (await request('/collections/me/stickers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stickerId }),
+  })) as { stickers: Sticker[] };
+}
+
+export interface OnboardingStatus {
+  onboarding: boolean | null;
+  createdAt: number;
+  onboardingCompletedAt: number | null;
+  durationMs: number | null;
+}
+
+export async function fetchMyOnboardingStatus(): Promise<OnboardingStatus> {
+  if (isBuild) {
+    return { onboarding: false, createdAt: 0, onboardingCompletedAt: null, durationMs: null };
+  }
+  return (await request('/collections/me/onboarding')) as OnboardingStatus;
+}
+
+export async function fetchTopStickers(): Promise<Sticker[]> {
+  if (isBuild) {
+    return [];
+  }
+  return (await request('/albums/top-stickers')) as Sticker[];
+}
+
+export async function fetchLikedAlbums(): Promise<Album[]> {
+  if (isBuild) {
+    return [];
+  }
+  return (await request('/albums/top-liked-albums')) as Album[];
+}
+
+export async function likeAlbum(albumId: number): Promise<{ likeCount: number }> {
+  if (isBuild) {
+    return { likeCount: 0 };
+  }
+  return (await request(`/albums/${albumId}/like`, {
+    method: 'POST',
+  })) as { likeCount: number };
+}
+
+export async function unlikeAlbum(albumId: number): Promise<{ likeCount: number }> {
+  if (isBuild) {
+    return { likeCount: 0 };
+  }
+  return (await request(`/albums/${albumId}/unlike`, {
+    method: 'POST',
+  })) as { likeCount: number };
+}
+
+export async function likeSticker(albumId: number, stickerId: number): Promise<{ likeCount: number }> {
+  if (isBuild) {
+    return { likeCount: 0 };
+  }
+  return (await request(`/albums/${albumId}/stickers/${stickerId}/like`, {
+    method: 'POST',
+  })) as { likeCount: number };
+}
+
+export async function unlikeSticker(albumId: number, stickerId: number): Promise<{ likeCount: number }> {
+  if (isBuild) {
+    return { likeCount: 0 };
+  }
+  return (await request(`/albums/${albumId}/stickers/${stickerId}/unlike`, {
+    method: 'POST',
+  })) as { likeCount: number };
 }
 
 export async function isAuthenticated(): Promise<boolean> {

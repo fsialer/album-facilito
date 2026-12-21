@@ -2,6 +2,7 @@ export interface Album {
   id: number;
   title: string;
   description?: string;
+  likeCount?: number;
 }
 
 export interface Sticker {
@@ -9,4 +10,5 @@ export interface Sticker {
   albumId: number;
   number: number;
   imageUrl?: string;
+  likeCount?: number;
 }

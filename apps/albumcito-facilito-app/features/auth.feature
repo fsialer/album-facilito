@@ -7,7 +7,7 @@ Feature: User authentication
     When I visit the sign up page
     And I fill in name "Cody", email "cody@example.com", and password "secret123"
     And I submit the sign up form
-    Then I should be redirected to the login page
+    Then I should be redirected to the onboarding page
 
   Scenario: Log in with valid credentials
     When I visit the login page
