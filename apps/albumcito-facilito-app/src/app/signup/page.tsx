@@ -19,7 +19,7 @@ export default function SignupPage() {
     setLoading(true);
     try {
       await signup({ name, email, password });
-      router.push('/login');
+      router.push('/onboarding');
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Signup failed. Please try again.',

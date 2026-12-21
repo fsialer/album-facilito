@@ -22,6 +22,7 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Test runner**: vitest (`vitest run`)
 - **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
 - **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3000`.
+- **Onboarding**: every user has an `onboarding` field (`boolean | null`, set to `false` on account creation) plus `createdAt` and `onboardingCompletedAt` timestamps (`number | null`). When a user adds their first sticker, `onboardingCompletedAt` is stamped and the creation→first-sticker duration is computed as `onboardingCompletedAt - createdAt`.
 - **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
 - **Formatter**: Prettier (`.prettierrc`)
 
@@ -67,6 +68,11 @@ src/
     auth.controller.ts # POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me
     auth.service.ts    # signup/login/logout/me logic, JWT sign/verify
     jwt.util.ts        # JWT sign/verify helpers (HS256, JWT_SECRET env)
+  collections/       # User sticker collection module
+    collections.module.ts   # CollectionsModule (imports AlbumsModule, UsersModule)
+    collections.controller.ts # GET /collections/me, GET /collections/me/onboarding, POST /collections/me/stickers
+    collections.service.ts  # in-memory user sticker ownership + onboarding timing event
+    collection.dto.ts       # AddStickerDto interface
   users/           # Users module
     users.module.ts    # UsersModule (provides UsersService)
     users.service.ts   # in-memory user store, findByEmail, create, validatePassword

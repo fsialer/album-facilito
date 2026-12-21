@@ -1,5 +1,6 @@
 import { fetchAlbums } from '@/lib/api';
 import { AlbumList } from '@/app/albums/album-list';
+import { EngagementSections } from '@/app/albums/engagement-sections';
 import { AuthNav } from '@/app/auth-nav';
 
 // Cody's albums come from the external API at request time; never prerender
@@ -27,6 +28,7 @@ export default async function Home() {
           </p>
         </div>
         <AlbumList albums={albums} />
+        <EngagementSections />
       </main>
     </div>
   );

@@ -29,6 +29,9 @@ export class UsersService {
       email: dto.email,
       name: dto.name,
       passwordHash,
+      onboarding: false,
+      createdAt: Date.now(),
+      onboardingCompletedAt: null,
     };
 
     users.push(user);

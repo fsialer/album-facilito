@@ -8,8 +8,14 @@
     "src/bdd/step-definitions/albums.steps.tsx",
     "--import",
     "src/bdd/step-definitions/auth.steps.tsx",
+    "--import",
+    "src/bdd/step-definitions/onboarding.steps.tsx",
+    "--import",
+    "src/bdd/step-definitions/engagement.steps.tsx",
     "features/home.feature",
     "features/albums.feature",
-    "features/auth.feature"
+    "features/auth.feature",
+    "features/onboarding.feature",
+    "features/engagement.feature"
   ]
 }

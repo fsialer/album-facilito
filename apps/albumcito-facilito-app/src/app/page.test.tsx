@@ -5,6 +5,8 @@ import Home from './page';
 
 vi.mock('@/lib/api', () => ({
   fetchAlbums: vi.fn(),
+  fetchTopStickers: vi.fn(() => Promise.resolve([])),
+  fetchLikedAlbums: vi.fn(() => Promise.resolve([])),
   isAuthenticated: vi.fn(() => Promise.resolve(false)),
 }));
 
