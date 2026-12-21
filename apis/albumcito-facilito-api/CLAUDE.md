@@ -80,3 +80,7 @@ collections/       # User sticker collection module
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.
+
+## Agent usage
+
+For backend development work (writing or modifying NestJS modules, controllers, services, DTOs, guards, interceptors, pipes, tests, or Gherkin/BDD flows), invoke the `backend-architecture` subagent (type `/backend-architecture`). It reads this CLAUDE.md as its source of truth and follows all conventions defined here.

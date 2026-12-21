@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import {
   fetchTopStickers,
   fetchLikedAlbums,
+  fetchRandomSticker,
   likeAlbum,
   unlikeAlbum,
   likeSticker,
@@ -33,6 +34,19 @@ describe('engagement API', () => {
       credentials: 'include',
     });
     expect(result).toEqual(stickers);
+  });
+
+  it('fetchRandomSticker calls GET /albums/random-sticker', async () => {
+    const sticker = { id: 1, albumId: 1, number: 5 };
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => sticker });
+
+    const result = await fetchRandomSticker();
+
+    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/random-sticker`, {
+      cache: 'no-store',
+      credentials: 'include',
+    });
+    expect(result).toEqual(sticker);
   });
 
   it('fetchLikedAlbums calls GET /albums/top-liked-albums', async () => {

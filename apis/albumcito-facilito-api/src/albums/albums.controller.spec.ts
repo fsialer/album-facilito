@@ -86,4 +86,14 @@ describe('AlbumsController engagement endpoints', () => {
 
     expect(() => controller.likeSticker('1', '999')).toThrow();
   });
+
+  it('GET /albums/random-sticker returns a single sticker', () => {
+    const service = new AlbumsService();
+    const controller = new AlbumsController(service);
+
+    const result = controller.findRandomSticker();
+    expect('id' in result).toBe(true);
+    expect('number' in result).toBe(true);
+    expect('albumId' in result).toBe(true);
+  });
 });

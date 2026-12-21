@@ -22,6 +22,15 @@ export class AlbumsController {
     return this.albumsService.findTopStickers();
   }
 
+  @Get('random-sticker')
+  findRandomSticker(): Sticker | { message: string } {
+    const sticker = this.albumsService.findRandomSticker();
+    if (!sticker) {
+      return { message: 'No stickers available' };
+    }
+    return sticker;
+  }
+
   @Get('top-liked-albums')
   findTopLikedAlbums(): Album[] {
     return this.albumsService.findTopLikedAlbums();

@@ -86,4 +86,14 @@ describe('AlbumsService likes', () => {
     expect(top[1].id).toBe(2);
     expect(top[1].likeCount).toBe(1);
   });
+
+  it('findRandomSticker returns a sticker with id, number, and albumId', () => {
+    const service = new AlbumsService();
+    const sticker = service.findRandomSticker();
+
+    expect(sticker).toBeDefined();
+    expect(sticker!.id).toBeGreaterThan(0);
+    expect(sticker!.number).toBeGreaterThan(0);
+    expect(sticker!.albumId).toBeGreaterThan(0);
+  });
 });
