@@ -109,6 +109,7 @@ export async function me(): Promise<User> {
   return (await request('/auth/me')) as User;
 }
 
+<<<<<<< HEAD
 export async function fetchMyStickers(): Promise<Sticker[]> {
   if (isBuild) {
     return [];

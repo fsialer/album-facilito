@@ -13,11 +13,6 @@ test.describe('Onboarding flow — add a sticker during signup', () => {
     await expect(page).toHaveURL('/signup');
     await expect(page.locator('h1')).toContainText('Create account');
 
-    // 2. Fill in signup form
-    await page.fill('input[placeholder="Your name"]', name);
-    await page.fill('input[placeholder="you@example.com"]', email);
-    await page.fill('input[placeholder="••••••••"]', 'secret123');
-
     // 3. Submit signup -> redirects to /onboarding (not /login)
     await page.click('button:has-text("Create account")');
     await expect(page).toHaveURL('/onboarding');

@@ -68,7 +68,7 @@ src/
     auth.controller.ts # POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me
     auth.service.ts    # signup/login/logout/me logic, JWT sign/verify
     jwt.util.ts        # JWT sign/verify helpers (HS256, JWT_SECRET env)
-  collections/       # User sticker collection module
+collections/       # User sticker collection module
     collections.module.ts   # CollectionsModule (imports AlbumsModule, UsersModule)
     collections.controller.ts # GET /collections/me, GET /collections/me/onboarding, POST /collections/me/stickers
     collections.service.ts  # in-memory user sticker ownership + onboarding timing event
