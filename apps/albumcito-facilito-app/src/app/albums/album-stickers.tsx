@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { fetchMyStickers } from '@/lib/api';
+import { StickerOverlay } from '@/app/albums/sticker-overlay';
 
 export interface AlbumStickersProps {
   stickers: { id: number; number: number; albumId: number }[];
@@ -10,6 +11,8 @@ export interface AlbumStickersProps {
 export function AlbumStickers({ stickers }: AlbumStickersProps) {
   const [ownedStickerIds, setOwnedStickerIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [overlaySticker, setOverlaySticker] = useState<number>(0);
 
   useEffect(() => {
     fetchMyStickers()
@@ -34,11 +37,15 @@ export function AlbumStickers({ stickers }: AlbumStickersProps) {
           return (
             <li
               key={sticker.id}
-              className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors ${
+              className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors cursor-pointer ${
                 isOwned
                   ? 'border-2 border-emerald-500 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
                   : 'border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
               }`}
+              onClick={() => {
+                setOverlaySticker(sticker.number);
+                setOverlayOpen(true);
+              }}
             >
               {sticker.number}
             </li>
@@ -48,6 +55,11 @@ export function AlbumStickers({ stickers }: AlbumStickersProps) {
       {loading && (
         <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">Loading your collection…</p>
       )}
+      <StickerOverlay
+        open={overlayOpen}
+        stickerNumber={overlaySticker}
+        onClose={() => setOverlayOpen(false)}
+      />
     </section>
   );
 }
