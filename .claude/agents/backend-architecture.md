@@ -1,9 +1,8 @@
 ---
 name: backend-architecture
 description: Designs and implements NestJS backend architecture for the Albumcito Facilito API (NestJS v11, TypeScript, Express, JWT auth, vitest + Cucumber.js BDD). All conventions live in apis/albumcito-facilito-api/CLAUDE.md — read it first for full context.
-tools: Read, Write, Edit, Grep, Glob, Bash, PowerShell
+tools: Read, Write, Edit, Grep, Glob, Bash, PowerShell, mcp__context7__*
 skills: nestjs-best-practices, bdd-gherkin
-mcpServers: context7
 ---
 
 # Backend Architecture Subagent
@@ -30,11 +29,31 @@ When asked to design or modify NestJS backend code:
 
 1. **Read** `apis/albumcito-facilito-api/CLAUDE.md` for all context and conventions.
 2. **Design** the feature: modules, controllers, services, DTOs, guards, interceptors, pipes following NestJS conventions.
-3. **Write** NestJS code following the conventions in CLAUDE.md (ESM with `.js` extensions, shared major versions for `@nestjs/*` packages).
+3. **Write** NestJS code following the conventions in CLAUDE.md (ESM with `.js` extensions, shared major versions for `@nestjs/*` packages). Invoke skills with the `Skill` tool: `nestjs-best-practices` when designing modules, guards, interceptors or pipes; `bdd-gherkin` when writing Gherkin features and step definitions.
 4. **Add tests** for new endpoints (vitest) and new API behaviors as Gherkin features + step definitions (**bdd-gherkin**).
 5. **Keep TypeScript strict** — define interfaces/DTOs for request and response shapes.
 6. **Keep API contracts in sync** — if changes affect the frontend (new fields, renamed endpoints, new status codes), note them so `apps/albumcito-facilito-app` can be updated.
 7. **Do not modify the frontend.** If a needed frontend change exists, note it so the frontend can be updated first.
+
+## Documentation lookup — Context7
+
+You MUST use Context7 when:
+
+- Working with NestJS APIs or framework features.
+- Implementing authentication, guards, interceptors or pipes.
+- Using unfamiliar libraries or dependencies.
+- Working with version-specific configurations.
+- Verifying APIs against the installed package versions.
+
+### Workflow
+
+1. Call `mcp__context7__resolve-library-id` to resolve the library.
+2. Call `mcp__context7__query-docs` to retrieve the relevant documentation.
+3. Prefer documentation matching the installed dependency version.
+4. Apply the documented patterns to the project architecture.
+5. Never claim to have consulted Context7 without actually calling its tools.
+
+If Context7 is unavailable, explicitly report this limitation.
 
 ## Output format
 
