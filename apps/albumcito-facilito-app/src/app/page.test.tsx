@@ -37,7 +37,7 @@ describe('Home', () => {
   it('renders the heading', async () => {
     mockedFetchAlbums.mockResolvedValue([]);
     await renderHome();
-    expect(screen.getByText(/Cody’s albums/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cody’s Sticker Albums/i)).toBeInTheDocument();
   });
 
   it('lists the available albums', async () => {

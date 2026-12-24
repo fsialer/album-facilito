@@ -93,9 +93,9 @@ export class AlbumsController {
     if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
       throw new NotFoundException('Invalid album or sticker id');
     }
-    const ok = this.albumsService.likeSticker(sId);
+    const ok = this.albumsService.likeSticker(sId, albumId);
     if (!ok) {
-      throw new NotFoundException(`Sticker with id ${sId} not found`);
+      throw new NotFoundException(`Sticker with id ${sId} not found in album ${albumId}`);
     }
     return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
   }
@@ -109,9 +109,9 @@ export class AlbumsController {
     if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
       throw new NotFoundException('Invalid album or sticker id');
     }
-    const ok = this.albumsService.unlikeSticker(sId);
+    const ok = this.albumsService.unlikeSticker(sId, albumId);
     if (!ok) {
-      throw new NotFoundException(`Sticker with id ${sId} not found`);
+      throw new NotFoundException(`Sticker with id ${sId} not found in album ${albumId}`);
     }
     return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
   }

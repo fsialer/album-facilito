@@ -1,0 +1,109 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  NotFoundException,
+} from '@nestjs/common';
+import { AlbumsService } from './albums.service.js';
+import { Album, Sticker } from './album.dto.js';
+
+@Controller('albums')
+export class AlbumsController {
+  constructor(private readonly albumsService: AlbumsService) {}
+
+  @Get()
+  findAll(): Album[] {
+    return this.albumsService.findAll();
+  }
+
+  @Get('top-stickers')
+  findTopStickers(): Sticker[] {
+    return this.albumsService.findTopStickers();
+  }
+
+  @Get('top-liked-albums')
+  findTopLikedAlbums(): Album[] {
+    return this.albumsService.findTopLikedAlbums();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string): Album {
+    const albumId = Number(id);
+    if (!Number.isFinite(albumId)) {
+      throw new NotFoundException(`Invalid album id: ${id}`);
+    }
+    const album = this.albumsService.findOne(albumId);
+    if (!album) {
+      throw new NotFoundException(`Album with id ${albumId} not found`);
+    }
+    return album;
+  }
+
+  @Get(':id/stickers')
+  findStickers(@Param('id') id: string): Sticker[] {
+    const albumId = Number(id);
+    if (!Number.isFinite(albumId)) {
+      throw new NotFoundException(`Invalid album id: ${id}`);
+    }
+    return this.albumsService.findStickersByAlbum(albumId);
+  }
+
+  @Post(':id/like')
+  likeAlbum(@Param('id') id: string): { likeCount: number } {
+    const albumId = Number(id);
+    if (!Number.isFinite(albumId)) {
+      throw new NotFoundException(`Invalid album id: ${id}`);
+    }
+    const ok = this.albumsService.likeAlbum(albumId);
+    if (!ok) {
+      throw new NotFoundException(`Album with id ${albumId} not found`);
+    }
+    return { likeCount: this.albumsService.findOne(albumId)!.likeCount ?? 0 };
+  }
+
+  @Post(':id/unlike')
+  unlikeAlbum(@Param('id') id: string): { likeCount: number } {
+    const albumId = Number(id);
+    if (!Number.isFinite(albumId)) {
+      throw new NotFoundException(`Invalid album id: ${id}`);
+    }
+    const ok = this.albumsService.unlikeAlbum(albumId);
+    if (!ok) {
+      throw new NotFoundException(`Album with id ${albumId} not found`);
+    }
+    return { likeCount: this.albumsService.findOne(albumId)!.likeCount ?? 0 };
+  }
+
+  @Post(':id/stickers/:stickerId/like')
+  likeSticker(@Param('id') id: string, @Param('stickerId') stickerId: string): {
+    likeCount: number;
+  } {
+    const albumId = Number(id);
+    const sId = Number(stickerId);
+    if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
+      throw new NotFoundException('Invalid album or sticker id');
+    }
+    const ok = this.albumsService.likeSticker(sId);
+    if (!ok) {
+      throw new NotFoundException(`Sticker with id ${sId} not found`);
+    }
+    return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
+  }
+
+  @Post(':id/stickers/:stickerId/unlike')
+  unlikeSticker(@Param('id') id: string, @Param('stickerId') stickerId: string): {
+    likeCount: number;
+  } {
+    const albumId = Number(id);
+    const sId = Number(stickerId);
+    if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
+      throw new NotFoundException('Invalid album or sticker id');
+    }
+    const ok = this.albumsService.unlikeSticker(sId);
+    if (!ok) {
+      throw new NotFoundException(`Sticker with id ${sId} not found`);
+    }
+    return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
+  }
+}

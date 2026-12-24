@@ -136,20 +136,20 @@ export class AlbumsService {
     return true;
   }
 
-  /** Like a sticker. Returns true if the sticker exists. */
-  likeSticker(stickerId: number): boolean {
+  /** Like a sticker. Returns true if the sticker exists and belongs to the given album. */
+  likeSticker(stickerId: number, albumId: number): boolean {
     const sticker = STICKERS.find((s) => s.id === stickerId);
-    if (!sticker) {
+    if (!sticker || sticker.albumId !== albumId) {
       return false;
     }
     this.stickerLikes.set(stickerId, (this.stickerLikes.get(stickerId) ?? 0) + 1);
     return true;
   }
 
-  /** Unlike a sticker. Returns true if the sticker exists and had a like to remove. */
-  unlikeSticker(stickerId: number): boolean {
+  /** Unlike a sticker. Returns true if the sticker exists, belongs to the given album, and had a like to remove. */
+  unlikeSticker(stickerId: number, albumId: number): boolean {
     const sticker = STICKERS.find((s) => s.id === stickerId);
-    if (!sticker) {
+    if (!sticker || sticker.albumId !== albumId) {
       return false;
     }
     const current = this.stickerLikes.get(stickerId) ?? 0;

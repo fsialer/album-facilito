@@ -1,0 +1,18 @@
+{
+  "enabledPlugins": {
+    "skill-creator@anthropic-plugin-directory": true,
+    "frontend-design@anthropic-plugin-directory": true,
+    "development-tools@mp-facilito": true
+  },
+  "autoMemoryEnabled": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Edit|Grep",
+        "hooks": [
+          { "type": "command", "command": "node ${CLAUDE_PROJECT_DIR}/.claude/hooks/env-guard.js" }
+        ]
+      }
+    ]
+  }
+}

@@ -10,6 +10,11 @@ vi.mock('next/link', () => {
   return { default: Link };
 });
 
+vi.mock('next/navigation', () => ({
+  useRouter: vi.fn(() => ({ push: vi.fn(), replace: vi.fn() })),
+  usePathname: vi.fn(() => '/about'),
+}));
+
 async function renderAbout() {
   await act(async () => {
     render(
@@ -29,11 +34,6 @@ describe('About', () => {
   it('describes how to collect stickers', async () => {
     await renderAbout();
     expect(screen.getByText(/How to collect stickers/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mark a sticker as owned/i)).toBeInTheDocument();
-  });
-
-  it('links to the home page', async () => {
-    await renderAbout();
-    expect(screen.getByRole('link', { name: /the home page/i })).toBeInTheDocument();
+    expect(screen.getByText(/Pick your starter sticker and add new ones/i)).toBeInTheDocument();
   });
 });

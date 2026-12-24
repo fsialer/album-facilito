@@ -5,7 +5,7 @@ import {
   Get,
   Req,
   Res,
-  NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
@@ -42,18 +42,16 @@ export class AuthController {
   }
 
   @Get('me')
-  async me(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async me(@Req() req: Request) {
     const token = req.cookies?.[TOKEN_COOKIE];
     if (!token) {
-      res.status(401);
-      throw new NotFoundException('Not authenticated');
+      throw new UnauthorizedException('Not authenticated');
     }
 
     try {
       return await this.authService.me(token);
     } catch {
-      res.status(401);
-      throw new NotFoundException('Not authenticated');
+      throw new UnauthorizedException('Not authenticated');
     }
   }
 }

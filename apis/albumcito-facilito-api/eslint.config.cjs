@@ -2,6 +2,7 @@ const tseslint = require('@typescript-eslint/eslint-plugin');
 const tsparser = require('@typescript-eslint/parser');
 
 module.exports = [
+  { ignores: ['dist/**'] },
   {
     files: ['**/*.ts'],
     ignores: ['node_modules', 'dist'],

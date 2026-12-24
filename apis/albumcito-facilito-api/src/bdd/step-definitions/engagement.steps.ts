@@ -1,5 +1,4 @@
 import { Given, When, Then } from '@cucumber/cucumber';
-import { Response } from 'express';
 import { AlbumsController } from '../../albums/albums.controller.js';
 import { AlbumsService } from '../../albums/albums.service.js';
 import { strict as assert } from 'node:assert';
@@ -9,18 +8,6 @@ let response: unknown = null;
 // statusCode is read by the shared "the response status is {int}" step
 // defined in collections.steps.ts; eslint can't see cross-file usage.
 let statusCode = 200; // eslint-disable-line @typescript-eslint/no-unused-vars
-
-function mockRes() {
-  return {
-    status(code: number) {
-      statusCode = code;
-      return this;
-    },
-    json() {
-      return this;
-    },
-  } as unknown as Response;
-}
 
 Given('the engagement API is running', () => {
   const albumsService = new AlbumsService();
@@ -61,6 +48,16 @@ When('I unlike album {int}', (albumId: number) => {
 When('I like sticker {int}', (stickerId: number) => {
   try {
     response = albumsController.likeSticker('1', String(stickerId));
+    statusCode = 200;
+  } catch (e) {
+    response = e;
+    statusCode = (e as { status?: number })?.status ?? 500;
+  }
+});
+
+When('I like sticker {int} through album {int}', (stickerId: number, albumId: number) => {
+  try {
+    response = albumsController.likeSticker(String(albumId), String(stickerId));
     statusCode = 200;
   } catch (e) {
     response = e;
