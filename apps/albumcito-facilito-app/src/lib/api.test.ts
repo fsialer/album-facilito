@@ -25,7 +25,11 @@ afterEach(() => {
 describe('engagement API', () => {
   it('fetchTopStickers calls GET /albums/top-stickers', async () => {
     const stickers = [{ id: 1, albumId: 1, number: 1, likeCount: 5 }];
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => stickers });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => stickers,
+    });
 
     const result = await fetchTopStickers();
 
@@ -38,7 +42,11 @@ describe('engagement API', () => {
 
   it('fetchRandomSticker calls GET /albums/random-sticker', async () => {
     const sticker = { id: 1, albumId: 1, number: 5 };
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => sticker });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => sticker,
+    });
 
     const result = await fetchRandomSticker();
 
@@ -51,7 +59,11 @@ describe('engagement API', () => {
 
   it('fetchLikedAlbums calls GET /albums/top-liked-albums', async () => {
     const albums = [{ id: 1, title: 'Album 1', likeCount: 5 }];
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => albums });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => albums,
+    });
 
     const result = await fetchLikedAlbums();
 
@@ -63,7 +75,11 @@ describe('engagement API', () => {
   });
 
   it('likeAlbum calls POST /albums/:id/like', async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ likeCount: 3 }) });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ likeCount: 3 }),
+    });
 
     const result = await likeAlbum(1);
 
@@ -76,7 +92,11 @@ describe('engagement API', () => {
   });
 
   it('unlikeAlbum calls POST /albums/:id/unlike', async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ likeCount: 1 }) });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ likeCount: 1 }),
+    });
 
     const result = await unlikeAlbum(1);
 
@@ -89,7 +109,11 @@ describe('engagement API', () => {
   });
 
   it('likeSticker calls POST /albums/:albumId/stickers/:stickerId/like', async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ likeCount: 2 }) });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ likeCount: 2 }),
+    });
 
     const result = await likeSticker(1, 5);
 
@@ -102,7 +126,11 @@ describe('engagement API', () => {
   });
 
   it('unlikeSticker calls POST /albums/:albumId/stickers/:stickerId/unlike', async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ likeCount: 0 }) });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ likeCount: 0 }),
+    });
 
     const result = await unlikeSticker(1, 5);
 

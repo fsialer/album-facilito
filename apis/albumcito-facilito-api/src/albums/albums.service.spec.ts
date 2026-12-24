@@ -35,7 +35,7 @@ describe('AlbumsService likes', () => {
 
   it('liking a sticker increments its like count', () => {
     const service = new AlbumsService();
-    expect(service.likeSticker(1)).toBe(true);
+    expect(service.likeSticker(1, 1)).toBe(true);
 
     const sticker = service.findSticker(1);
     expect(sticker?.likeCount).toBe(1);
@@ -43,9 +43,9 @@ describe('AlbumsService likes', () => {
 
   it('unliking a sticker decrements its like count', () => {
     const service = new AlbumsService();
-    service.likeSticker(2);
-    service.likeSticker(2);
-    expect(service.unlikeSticker(2)).toBe(true);
+    service.likeSticker(2, 1);
+    service.likeSticker(2, 1);
+    expect(service.unlikeSticker(2, 1)).toBe(true);
 
     const sticker = service.findSticker(2);
     expect(sticker?.likeCount).toBe(1);
@@ -58,14 +58,32 @@ describe('AlbumsService likes', () => {
 
   it('returns false for unliking a nonexistent sticker', () => {
     const service = new AlbumsService();
-    expect(service.unlikeSticker(999)).toBe(false);
+    expect(service.unlikeSticker(999, 1)).toBe(false);
+  });
+
+  it('returns false for liking a sticker that does not belong to the given album', () => {
+    const service = new AlbumsService();
+    // Sticker 7 belongs to album 2, not album 1.
+    expect(service.likeSticker(7, 1)).toBe(false);
+    expect(service.findSticker(7)!.likeCount).toBe(0);
+  });
+
+  it('returns false for unliking a sticker that does not belong to the given album', () => {
+    const service = new AlbumsService();
+    // Sticker 7 belongs to album 2, not album 1.
+    expect(service.unlikeSticker(7, 1)).toBe(false);
+  });
+
+  it('returns false for liking a nonexistent sticker in any album', () => {
+    const service = new AlbumsService();
+    expect(service.likeSticker(999, 1)).toBe(false);
   });
 
   it('findTopStickers returns stickers ordered by like count descending', () => {
     const service = new AlbumsService();
-    service.likeSticker(1);
-    service.likeSticker(3);
-    service.likeSticker(3);
+    service.likeSticker(1, 1);
+    service.likeSticker(3, 1);
+    service.likeSticker(3, 1);
 
     const top = service.findTopStickers();
     expect(top[0].id).toBe(3);

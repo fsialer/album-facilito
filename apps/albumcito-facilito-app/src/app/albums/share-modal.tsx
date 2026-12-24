@@ -62,12 +62,12 @@ export function ShareModal({ open, onClose, url, title }: ShareModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Share"
-      onClick={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
     >
-      <div
-        className="absolute inset-0"
-        onClick={(event) => event.stopPropagation()}
-      />
       <div
         className="relative w-full max-w-md mx-4 bg-white dark:bg-zinc-900 rounded-xl shadow-lg p-6 flex flex-col gap-4"
         onClick={(event) => event.stopPropagation()}

@@ -32,6 +32,14 @@ Feature: Engagement — likes and top content
     When I like sticker 999
     Then the response status is 404
 
+  Scenario: Liking a sticker through a mismatched album fails
+    When I like sticker 7 through album 1
+    Then the response status is 404
+
+  Scenario: Liking a sticker through a nonexistent album fails
+    When I like sticker 1 through album 999
+    Then the response status is 404
+
   Scenario: Top stickers are ordered by like count descending
     When I like sticker 1 1 times
     And I like sticker 2 3 times

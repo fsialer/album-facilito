@@ -1,0 +1,82 @@
+# Backend API — Albumcito Facilito
+
+Part of the [Albumcito Facilito](../../../CLAUDE.md) application: an application to collect albums of Cody, checking the stickers of the album.
+
+## Purpose
+
+The backend API serves album and sticker data and manages users' sticker collections — which stickers a user owns and which are still missing to complete the album.
+
+It is one of the two pieces of the application, alongside the frontend application at `apps/albumcito-facilito-app`.
+
+## Location
+
+`apis/albumcito-facilito-api`
+
+## Technology
+
+- **Framework**: [NestJS](https://docs.nestjs.com) v11 (TypeScript)
+- **Runtime adapter**: `@nestjs/platform-express` (Express)
+- **Language**: TypeScript (`~5.8`), ESM (`"type": "module"`)
+- **Package manager**: pnpm (workspace, root `pnpm-workspace.yaml`)
+- **Task runner**: turbo (root `turbo.json`)
+- **Test runner**: vitest (`vitest run`)
+- **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
+- **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3000`.
+- **Onboarding**: every user has an `onboarding` field (`boolean | null`, set to `false` on account creation) plus `createdAt` and `onboardingCompletedAt` timestamps (`number | null`). When a user adds their first sticker, `onboardingCompletedAt` is stamped and the creation→first-sticker duration is computed as `onboardingCompletedAt - createdAt`.
+- **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
+- **Formatter**: Prettier (`.prettierrc`)
+
+## Development
+
+Run from this directory (`apis/albumcito-facilito-api`):
+
+| Script | Purpose |
+|--------|---------|
+| `pnpm dev` | Start the dev server with `tsx watch` on `src/main.ts` (hot reload) |
+| `pnpm build` | Compile TypeScript to `dist/` via `tsc` |
+| `pnpm start` | Run the compiled app (`node dist/main.js`) |
+| `pnpm test` | Run vitest once (`vitest run`) |
+| `pnpm lint` | Run ESLint over `.ts` files |
+
+The API listens on `PORT` (env var) or defaults to `3000`. Entry point: `src/main.ts` bootstraps `AppModule` with `NestFactory.create(AppModule)`.
+
+## Project conventions
+
+- Keep API contracts (routes, request/response shapes, error format) documented here or in a Postman collection beside the code.
+- Changes that affect the frontend (new fields, renamed endpoints, new status codes) require a matching update in `apps/albumcito-facilito-app`.
+- Add tests for new endpoints and run them before pushing.
+- Add new API behaviors as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
+- NestJS packages (`@nestjs/core`, `@nestjs/common`, `@nestjs/testing`, `@nestjs/cli`, `@nestjs/schematics`, `@nestjs/platform-express`) share the same major version; bump them together.
+- Import paths use `.js` extensions (ESM style), e.g. `./app.module.js`.
+
+## Files
+
+```
+src/
+  main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT
+  app.module.ts    # Root NestJS module (imports AlbumsModule)
+  app.controller.ts# Example controller with a GET route
+  app.service.ts   # Example injectable service
+  app.controller.spec.ts  # vitest test for the controller
+  albums/          # Albums feature module
+    albums.module.ts   # AlbumsModule (controller + service)
+    albums.controller.ts # GET /albums, GET /albums/:id, GET /albums/:id/stickers
+    albums.service.ts    # in-memory album/sticker data
+    album.dto.ts       # Album and Sticker interfaces
+  auth/            # Authentication module
+    auth.module.ts     # AuthModule (imports UsersModule)
+    auth.controller.ts # POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me
+    auth.service.ts    # signup/login/logout/me logic, JWT sign/verify
+    jwt.util.ts        # JWT sign/verify helpers (HS256, JWT_SECRET env)
+collections/       # User sticker collection module
+    collections.module.ts   # CollectionsModule (imports AlbumsModule, UsersModule)
+    collections.controller.ts # GET /collections/me, GET /collections/me/onboarding, POST /collections/me/stickers
+    collections.service.ts  # in-memory user sticker ownership + onboarding timing event
+    collection.dto.ts       # AddStickerDto interface
+  users/           # Users module
+    users.module.ts    # UsersModule (provides UsersService)
+    users.service.ts   # in-memory user store, findByEmail, create, validatePassword
+    user.dto.ts        # User, CreateUserDto, LoginDto interfaces
+```
+
+See the root `CLAUDE.md` for the full product overview and repository layout.

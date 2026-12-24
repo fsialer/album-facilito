@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Onboarding flow — add a sticker during signup', () => {
   // Use a unique email per test run to avoid conflicts with the in-memory store.
   const email = `user${Date.now()}@example.com`;
+  void email;
   const name = 'E2E User';
 
   test('signup redirects to onboarding, add a sticker, dashboard shows it owned', async ({

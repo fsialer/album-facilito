@@ -97,12 +97,11 @@ When('I log out', () => {
 
 When('I request the me endpoint without a token', async () => {
   const req = mockReq({});
-  const res = mockRes();
   try {
-    response = await authController.me(req, res as unknown as Response);
+    response = await authController.me(req);
   } catch (e) {
     response = e;
-    statusCode = res.statusCode ?? 401;
+    statusCode = 401;
   }
 });
 

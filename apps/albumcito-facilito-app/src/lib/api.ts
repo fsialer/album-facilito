@@ -36,6 +36,14 @@ async function request(path: string, options: RequestInit = {}): Promise<unknown
     const message = res.status === 404 ? 'not found' : `API error: ${res.status}`;
     throw new Error(message);
   }
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    const body = await res.text().catch(() => '');
+    throw new Error(
+      `API returned non-JSON (${res.status} ${contentType}) for ${path}. ` +
+        `Expected the backend at ${API_URL}. Body starts with: ${body.slice(0, 200)}`,
+    );
+  }
   return res.json();
 }
 

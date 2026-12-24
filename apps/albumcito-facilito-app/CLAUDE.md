@@ -51,7 +51,7 @@ Run these from `apps/albumcito-facilito-app/` (or via `pnpm --filter @albumcito-
 - When the backend adds, renames, or removes endpoints, update this frontend accordingly and note it here.
 - Add tests for new UI flows (Vitest + React Testing Library) and run them before pushing.
 - Add new user flows as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
-- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home, lists Cody's albums), `src/app/auth-nav.tsx` (auth navigation), `src/app/signup/page.tsx` (signup form; on success redirects to `/onboarding`), `src/app/login/page.tsx` (login form), `src/app/onboarding/page.tsx` (onboarding: pick and add a first sticker, then redirects to dashboard), `src/app/[username]/page.tsx` (dashboard, shows owned collection), `src/app/album/[id]/page.tsx` (album stickers, client component), `src/app/albums/album-list.tsx` and `src/app/albums/album-stickers.tsx` (client components; album-stickers renders owned vs. missing stickers), `src/app/globals.css` (Tailwind v4), `src/app/error.tsx` (error boundary).
+- Keep the `src/` App Router layout: `src/app/layout.tsx` (root), `src/app/page.tsx` (home, lists Cody's albums), `src/app/components/top-menu.tsx` (auth navigation, mounted on every page), `src/app/signup/page.tsx` (signup form; on success redirects to `/onboarding`), `src/app/login/page.tsx` (login form), `src/app/onboarding/page.tsx` (onboarding: pick and add a first sticker, then redirects to dashboard), `src/app/[username]/page.tsx` (dashboard, shows owned collection), `src/app/album/[id]/page.tsx` (album stickers, client component), `src/app/albums/album-list.tsx` and `src/app/albums/album-stickers.tsx` (client components; album-stickers renders owned vs. missing stickers), `src/app/globals.css` (Tailwind v4), `src/app/error.tsx` (error boundary).
 - `src/lib/api.ts` — API client (`fetchAlbums`, `fetchAlbum`, `fetchAlbumStickers`, `fetchMyStickers`, `fetchMyOnboardingStatus`, `addStickerToCollection`, `signup`, `login`, `logout`, `me`, `isAuthenticated`) consuming `NEXT_PUBLIC_API_URL` with `credentials: 'include'`.
 - Import alias `@/*` maps to `./src/*`.
 
@@ -59,5 +59,5 @@ See the root `CLAUDE.md` for the full product overview, repository layout, and m
 
 ## Agent usage
 
-For frontend development work (writing or modifying React Next.js components, pages, layouts, API client code, tests, or Gherkin/BDD flows), invoke the `frontend-nextjs` subagent (type `/frontend-nextjs`). It is self-contained with all project conventions and skills.
+For frontend development work (writing or modifying React Next.js components, pages, layouts, API client code, tests, or Gherkin/BDD flows), invoke the `frontend-architecture` subagent (type `/frontend-architecture`). It is self-contained with all project conventions and skills.
 
