@@ -21,7 +21,7 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Task runner**: turbo (root `turbo.json`)
 - **Test runner**: vitest (`vitest run`)
 - **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
-- **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3000`.
+- **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3001`.
 - **Onboarding**: every user has an `onboarding` field (`boolean | null`, set to `false` on account creation) plus `createdAt` and `onboardingCompletedAt` timestamps (`number | null`). When a user adds their first sticker, `onboardingCompletedAt` is stamped and the creation→first-sticker duration is computed as `onboardingCompletedAt - createdAt`.
 - **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
 - **Formatter**: Prettier (`.prettierrc`)
@@ -38,7 +38,7 @@ Run from this directory (`apis/albumcito-facilito-api`):
 | `pnpm test` | Run vitest once (`vitest run`) |
 | `pnpm lint` | Run ESLint over `.ts` files |
 
-The API listens on `PORT` (env var) or defaults to `3000`. Entry point: `src/main.ts` bootstraps `AppModule` with `NestFactory.create(AppModule)`.
+The API listens on `PORT` (env var) or defaults to `3001`. Entry point: `src/main.ts` bootstraps `AppModule` with `NestFactory.create(AppModule)`.
 
 ## Project conventions
 
@@ -59,8 +59,10 @@ src/
   app.service.ts   # Example injectable service
   app.controller.spec.ts  # vitest test for the controller
   albums/          # Albums feature module
+    albums.controller.spec.ts  # vitest test for the albums controller
+    albums.service.spec.ts   # vitest test for the albums service
     albums.module.ts   # AlbumsModule (controller + service)
-    albums.controller.ts # GET /albums, GET /albums/:id, GET /albums/:id/stickers
+    albums.controller.ts # GET /albums, /top-stickers, /random-sticker, /top-liked-albums, GET /albums/:id, GET /albums/:id/stickers, POST /:id/like, POST /:id/unlike, POST /:id/stickers/:stickerId/like, POST /:id/stickers/:stickerId/unlike
     albums.service.ts    # in-memory album/sticker data
     album.dto.ts       # Album and Sticker interfaces
   auth/            # Authentication module
@@ -68,6 +70,7 @@ src/
     auth.controller.ts # POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me
     auth.service.ts    # signup/login/logout/me logic, JWT sign/verify
     jwt.util.ts        # JWT sign/verify helpers (HS256, JWT_SECRET env)
+    auth.guard.ts      # JWT AuthGuard (extracts user from httpOnly cookie)
 collections/       # User sticker collection module
     collections.module.ts   # CollectionsModule (imports AlbumsModule, UsersModule)
     collections.controller.ts # GET /collections/me, GET /collections/me/onboarding, POST /collections/me/stickers
@@ -77,6 +80,10 @@ collections/       # User sticker collection module
     users.module.ts    # UsersModule (provides UsersService)
     users.service.ts   # in-memory user store, findByEmail, create, validatePassword
     user.dto.ts        # User, CreateUserDto, LoginDto interfaces
+  bdd/             # Cucumber.js step definitions
+    step-definitions/  # album.steps.ts, auth.steps.ts, collections.steps.ts, engagement.steps.ts
+features/          # Gherkin feature files
+  album.feature, albums.feature, auth.feature, onboarding.feature, engagement.feature
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.
