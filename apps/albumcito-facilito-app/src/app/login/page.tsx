@@ -1,43 +1,62 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { login } from '@/lib/api';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useAuth } from '@/app/components/auth-provider';
 import { TopMenu } from '@/app/components/top-menu';
 import {
   mail as Mail,
   lock as Lock,
   visibility as Visibility,
   visibility_off as VisibilityOff,
+  error as Error,
 } from '@/icons';
 
+const loginSchema = z.object({
+  email: z.string().email({ message: 'Enter a valid email address' }),
+  password: z.string().min(1, { message: 'Password is required' }),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const { login, loading: authLoading } = useAuth();
   const router = useRouter();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+    mode: 'onBlur',
+  });
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleLogin(data: LoginFormValues) {
+    try {
+      const user = await login({ email: data.email, password: data.password });
+      router.push(`/${encodeURIComponent(user.name)}`);
+    } catch (err) {
+      const message = (err as { message?: string }).message ?? 'Login failed. Please try again.';
+      console.error('Login error:', message);
+      const errorEl = document.getElementById('login-server-error');
+      const messageEl = document.getElementById('login-server-error-message');
+      if (errorEl && messageEl) {
+        errorEl.hidden = false;
+        messageEl.textContent = message;
+      }
+    }
+  }
 
   function toggleVisibility() {
     setShowPassword((prev) => !prev);
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const { user } = await login({ email, password });
-      router.push(`/${user.name}`);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Login failed. Please try again.',
-      );
-    } finally {
-      setLoading(false);
-    }
   }
 
   return (
@@ -54,8 +73,8 @@ export default function LoginPage() {
                 Sign in to access your sticker albums and favorites.
               </p>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
+            <form onSubmit={handleSubmit(handleLogin)} className="space-y-5 noValidate">
+              <div className="space-y-1">
                 <label
                   className="block text-sm font-medium text-primary dark:text-neutral-200 mb-1.5"
                   htmlFor="email"
@@ -68,18 +87,23 @@ export default function LoginPage() {
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 w-5 h-5 pointer-events-none" />
                   <input
                     autoComplete="email"
-                    className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-primary dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200"
+                    className={`w-full pl-11 pr-4 py-2.5 rounded-lg border bg-white dark:bg-neutral-800 text-primary dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200 ${errors.email ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500 dark:focus:border-red-500' : 'border-neutral-300 dark:border-neutral-700'}`}
                     id="email"
-                    name="email"
                     placeholder="you@example.com"
-                    required
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    {...register('email')}
                   />
                 </div>
+                {errors.email && (
+                  <p id="email-error" className="mt-1 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                    <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
-              <div>
+              <div className="space-y-1">
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     className="block text-sm font-medium text-primary dark:text-neutral-200"
@@ -87,22 +111,18 @@ export default function LoginPage() {
                   >
                     Password <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
                   </label>
-                  <a href="#" className="text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-primary dark:hover:text-white transition-colors">
-                    Forgot password?
-                  </a>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 w-5 h-5 pointer-events-none" />
                   <input
                     autoComplete="current-password"
-                    className="w-full pl-11 pr-11 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-primary dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200"
+                    className={`w-full pl-11 pr-11 py-2.5 rounded-lg border bg-white dark:bg-neutral-800 text-primary dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200 ${errors.password ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500 dark:focus:border-red-500' : 'border-neutral-300 dark:border-neutral-700'}`}
                     id="password"
-                    name="password"
                     placeholder="••••••••"
-                    required
                     type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!errors.password}
+                    aria-describedby={errors.password ? 'password-error' : undefined}
+                    {...register('password')}
                   />
                   <button
                     aria-label="Toggle password visibility"
@@ -118,27 +138,30 @@ export default function LoginPage() {
                     )}
                   </button>
                 </div>
+                {errors.password && (
+                  <p id="password-error" className="mt-1 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                    <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
               <div className="pt-1">
                 <button
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-primary dark:bg-white text-white dark:text-primary font-semibold text-sm shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary dark:focus:ring-white active:scale-[0.99] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   type="submit"
-                  disabled={loading}
+                  disabled={isSubmitting || authLoading}
+                  aria-busy={isSubmitting || authLoading ? true : undefined}
                 >
-                  <span className={`hidden material-symbols-outlined text-[18px] animate-spin ${!loading ? 'hidden' : ''}`}>
+                  <span className={`hidden material-symbols-outlined text-[18px] animate-spin ${!isSubmitting && !authLoading ? 'hidden' : ''}`}>
                     progress_activity
                   </span>
                   <span>Sign in</span>
                 </button>
+                <p id="login-server-error" hidden className="mt-2.5 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                  <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                  <span id="login-server-error-message"></span>
+                </p>
               </div>
-              {error && (
-                <div className="hidden text-sm text-red-600 dark:text-red-400 flex items-start gap-1.5 pt-1" role="alert">
-                  <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">
-                    error
-                  </span>
-                  <span>{error}</span>
-                </div>
-              )}
             </form>
             <div className="mt-8 pt-6 border-t border-neutral-100 dark:border-neutral-800 text-center">
               <p className="text-sm text-neutral-500 dark:text-neutral-400">
