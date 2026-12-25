@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signup } from '@/lib/api';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useAuth } from '@/app/components/auth-provider';
 import { TopMenu } from '@/app/components/top-menu';
 import {
   mail as Mail,
@@ -11,30 +14,47 @@ import {
   visibility as Visibility,
   visibility_off as VisibilityOff,
   person as Person,
+  error as Error,
 } from '@/icons';
 
+const signupSchema = z.object({
+  name: z.string().min(1, { message: 'Name is required' }),
+  email: z.string().email({ message: 'Enter a valid email address' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+});
+
+type SignupFormValues = z.infer<typeof signupSchema>;
+
 export default function SignupPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const { signup, loading: authLoading } = useAuth();
   const router = useRouter();
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { name: '', email: '', password: '' },
+    mode: 'onBlur',
+  });
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleSignup(data: SignupFormValues) {
     try {
-      await signup({ name, email, password });
+      await signup({ name: data.name, email: data.email, password: data.password });
       router.push('/onboarding');
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Signup failed. Please try again.',
-      );
-    } finally {
-      setLoading(false);
+      const message = (err as { message?: string }).message ?? 'Signup failed. Please try again.';
+      console.error('Signup error:', message);
+      // Surface the error through a form-level alert below the submit button.
+      const errorEl = document.getElementById('signup-server-error');
+      const messageEl = document.getElementById('signup-server-error-message');
+      if (errorEl && messageEl) {
+        errorEl.hidden = false;
+        messageEl.textContent = message;
+      }
     }
   }
 
@@ -55,8 +75,8 @@ export default function SignupPage() {
               Start collecting and organizing your favorite stickers.
             </p>
           </div>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
+          <form onSubmit={handleSubmit(handleSignup)} className="space-y-5 noValidate">
+            <div className="space-y-1">
               <label
                 className="block text-sm font-medium text-primary dark:text-neutral-200 mb-1.5"
                 htmlFor="name"
@@ -67,18 +87,23 @@ export default function SignupPage() {
                 <Person className="text-[18px] text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-[18px] h-[18px]" />
                 <input
                   autoComplete="name"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200"
                   id="name"
-                  name="name"
                   placeholder="Enter your full name"
-                  required
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  {...register('name')}
+                  className={`w-full pl-10 pr-3.5 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200 ${errors.name ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500 dark:focus:border-red-500' : 'border-neutral-300 dark:border-neutral-700'}`}
                 />
               </div>
+              {errors.name && (
+                <p id="name-error" className="mt-1 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                  <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                  {errors.name.message}
+                </p>
+              )}
             </div>
-            <div>
+            <div className="space-y-1">
               <label
                 className="block text-sm font-medium text-primary dark:text-neutral-200 mb-1.5"
                 htmlFor="email"
@@ -89,18 +114,23 @@ export default function SignupPage() {
                 <Mail className="text-[18px] text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-[18px] h-[18px]" />
                 <input
                   autoComplete="email"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200"
                   id="email"
-                  name="email"
                   placeholder="you@example.com"
-                  required
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
+                  {...register('email')}
+                  className={`w-full pl-10 pr-3.5 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200 ${errors.email ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500 dark:focus:border-red-500' : 'border-neutral-300 dark:border-neutral-700'}`}
                 />
               </div>
+              {errors.email && (
+                <p id="email-error" className="mt-1 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                  <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                  {errors.email.message}
+                </p>
+              )}
             </div>
-            <div>
+            <div className="space-y-1">
               <label
                 className="block text-sm font-medium text-primary dark:text-neutral-200 mb-1.5"
                 htmlFor="password"
@@ -111,15 +141,13 @@ export default function SignupPage() {
                 <Lock className="text-[18px] text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-[18px] h-[18px]" />
                 <input
                   autoComplete="new-password"
-                  className="w-full pl-10 pr-10 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200"
                   id="password"
-                  name="password"
-                  minLength={6}
                   placeholder="At least 6 characters"
-                  required
                   type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
+                  {...register('password')}
+                  className={`w-full pl-10 pr-10 py-2.5 text-sm bg-background-light dark:bg-neutral-800 border rounded-lg text-primary dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:ring-white/20 focus:border-primary dark:focus:border-white transition-all duration-200 ${errors.password ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500 dark:focus:border-red-500' : 'border-neutral-300 dark:border-neutral-700'}`}
                 />
                 <button
                   aria-label="Toggle password visibility"
@@ -135,23 +163,29 @@ export default function SignupPage() {
                   )}
                 </button>
               </div>
+              {errors.password && (
+                <p id="password-error" className="mt-1 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                  <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                  {errors.password.message}
+                </p>
+              )}
             </div>
             <div className="pt-1">
               <button
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-primary text-white dark:bg-white dark:text-primary text-sm font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary dark:focus:ring-white dark:focus-ring-offset-neutral-900 active:scale-[0.98] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                 type="submit"
-                disabled={loading}
+                disabled={isSubmitting || authLoading}
+                aria-busy={isSubmitting || authLoading ? true : undefined}
               >
-                <span className={`hidden animate-spin material-symbols-outlined text-[18px] ${!loading ? 'hidden' : ''}`}>
+                <span className={`hidden animate-spin material-symbols-outlined text-[18px] ${!isSubmitting && !authLoading ? 'hidden' : ''}`}>
                   progress_activity
                 </span>
                 <span>Create account</span>
               </button>
-              {error && (
-                <p className="hidden mt-2.5 text-xs font-medium text-red-600 dark:text-red-400 text-center" role="alert">
-                  {error}
-                </p>
-              )}
+              <p id="signup-server-error" hidden className="mt-2.5 flex items-start gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 rounded-md px-2 py-1 border border-red-100 dark:border-red-900/30" role="alert">
+                <Error className="w-3 h-3 shrink-0 mt-0.5" />
+                <span id="signup-server-error-message"></span>
+              </p>
             </div>
           </form>
           <div className="mt-6 pt-5 border-t border-neutral-200 dark:border-neutral-800 text-center">

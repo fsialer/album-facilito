@@ -71,7 +71,16 @@ async function request(path: string, options: RequestInit = {}): Promise<unknown
       clearTimeout(timeoutId);
 
       if (!res.ok) {
-        const message = res.status === 404 ? 'not found' : `API error: ${res.status}`;
+        let message = res.status === 404 ? 'not found' : `API error: ${res.status}`;
+        try {
+          const body = await res.json();
+          if (typeof body === 'object' && body !== null) {
+            if (body.message) message = String(body.message);
+            else if (body.error) message = String(body.error);
+          }
+        } catch {
+          // Ignore parse errors and fall back to the status-based message.
+        }
         throw new ApiError(message, res.status);
       }
 

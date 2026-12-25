@@ -19,7 +19,7 @@ interface AuthContextType {
   loading: boolean;
   stickers: Sticker[];
   stickersLoading: boolean;
-  login: (dto: LoginDto) => Promise<void>;
+  login: (dto: LoginDto) => Promise<User>;
   logout: () => Promise<void>;
   signup: (dto: SignupDto) => Promise<void>;
   refreshStickers: () => Promise<void>;
@@ -70,12 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const login = async (dto: LoginDto): Promise<void> => {
+  const login = async (dto: LoginDto): Promise<User> => {
     const { user: newUser } = await apiLogin(dto);
     setUser(newUser);
     cachedUser = newUser;
     setIsAuthenticated(true);
     setLoading(false);
+    return newUser;
   };
 
   const logout = async (): Promise<void> => {
