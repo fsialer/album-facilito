@@ -26,25 +26,85 @@ export interface User {
   name: string;
 }
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly isUnauthorized: boolean;
+  readonly isForbidden: boolean;
+  readonly isServerError: boolean;
+  readonly isNotFound: boolean;
+  readonly isTimeout: boolean;
+
+  constructor(message: string, status: number, isTimeout = false) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.isUnauthorized = status === 401;
+    this.isForbidden = status === 403;
+    this.isServerError = status >= 500;
+    this.isNotFound = status === 404;
+    this.isTimeout = isTimeout;
+  }
+}
+
+const MAX_RETRIES = 3;
+const RETRY_BASE_DELAY_MS = 300;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function request(path: string, options: RequestInit = {}): Promise<unknown> {
-  const res = await fetch(`${API_URL}${path}`, {
-    cache: 'no-store',
-    credentials: 'include',
-    ...options,
-  });
-  if (!res.ok) {
-    const message = res.status === 404 ? 'not found' : `API error: ${res.status}`;
-    throw new Error(message);
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      const res = await fetch(`${API_URL}${path}`, {
+        cache: 'no-store',
+        credentials: 'include',
+        signal: controller.signal,
+        ...options,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        const message = res.status === 404 ? 'not found' : `API error: ${res.status}`;
+        throw new ApiError(message, res.status);
+      }
+
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        const body = await res.text().catch(() => '');
+        throw new Error(
+          `API returned non-JSON (${res.status} ${contentType}) for ${path}. ` +
+            `Expected the backend at ${API_URL}. Body starts with: ${body.slice(0, 200)}`,
+        );
+      }
+
+      return res.json();
+    } catch (error) {
+      if (error instanceof ApiError && !error.isServerError && !error.isTimeout) {
+        // Don't retry client errors (4xx except 429/5xx) or non-retryable errors
+        throw error;
+      }
+
+      lastError = error as Error;
+
+      // Don't retry on the last attempt
+      if (attempt === MAX_RETRIES) {
+        break;
+      }
+
+      // Exponential backoff with jitter
+      const delayMs = RETRY_BASE_DELAY_MS * Math.pow(2, attempt);
+      await sleep(delayMs);
+    }
   }
-  const contentType = res.headers.get('content-type') ?? '';
-  if (!contentType.includes('application/json')) {
-    const body = await res.text().catch(() => '');
-    throw new Error(
-      `API returned non-JSON (${res.status} ${contentType}) for ${path}. ` +
-        `Expected the backend at ${API_URL}. Body starts with: ${body.slice(0, 200)}`,
-    );
-  }
-  return res.json();
+
+  throw lastError ?? new Error(`API request failed for ${path}`);
 }
 
 export async function fetchAlbums(): Promise<Album[]> {

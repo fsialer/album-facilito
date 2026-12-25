@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { act, Suspense } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Footer } from './footer';
+import { AuthProvider } from './auth-provider';
 import { useRouter } from 'next/navigation';
 
 vi.mock('next/link', () => {
@@ -18,20 +19,23 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/api', () => ({
   isAuthenticated: vi.fn(),
   logout: vi.fn(),
+  me: vi.fn(),
 }));
 
-import { isAuthenticated, logout } from '@/lib/api';
+import { logout, me } from '@/lib/api';
 
-const mockIsAuthenticated = vi.mocked(isAuthenticated);
 const mockLogout = vi.mocked(logout);
+const mockMe = vi.mocked(me);
 const mockUseRouter = vi.mocked(useRouter);
 
 async function renderFooter() {
   await act(async () => {
     render(
-      <Suspense fallback="Loading…">
-        <Footer />
-      </Suspense>,
+      <AuthProvider>
+        <Suspense fallback="Loading…">
+          <Footer />
+        </Suspense>
+      </AuthProvider>,
     );
   });
 }
@@ -42,7 +46,7 @@ describe('Footer', () => {
   });
 
   it('renders brand, copyright, and navigation links when not authenticated', async () => {
-    mockIsAuthenticated.mockResolvedValue(false);
+    mockMe.mockRejectedValue(new Error('not authenticated'));
 
     await renderFooter();
 
@@ -61,7 +65,7 @@ describe('Footer', () => {
   });
 
   it('renders a Log out button when authenticated', async () => {
-    mockIsAuthenticated.mockResolvedValue(true);
+    mockMe.mockResolvedValue({ id: '1', email: 'user@example.com', name: 'User' });
 
     await renderFooter();
 
@@ -81,9 +85,9 @@ describe('Footer', () => {
         refresh: vi.fn(),
         prefetch: vi.fn(),
         bfcacheId: 'test',
-      } as any,
+      } as ReturnType<typeof useRouter>,
     );
-    mockIsAuthenticated.mockResolvedValue(true);
+    mockMe.mockResolvedValue({ id: '1', email: 'user@example.com', name: 'User' });
     mockLogout.mockResolvedValue({ ok: true });
 
     await renderFooter();

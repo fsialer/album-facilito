@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { isAuthenticated, logout } from '@/lib/api';
+import { useAuth } from '@/app/components/auth-provider';
 import {
   collections_bookmark as CollectionsBookmark,
   logout as LogoutIcon,
@@ -11,7 +10,7 @@ import {
   dark_mode as DarkMode,
 } from '@/icons';
 
-const NAV_LINKS = [
+export const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/popular-stickers', label: 'Popular Stickers' },
   { href: '/about', label: 'About' },
@@ -20,21 +19,14 @@ const NAV_LINKS = [
 export function TopMenu() {
   const pathname = usePathname();
   const router = useRouter();
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    isAuthenticated().then(setAuthenticated);
-  }, []);
-
-  async function handleLogout() {
-    await logout();
-    router.push('/login');
-  }
+  const { isAuthenticated, user, logout, loading } = useAuth();
 
   const isActive = (href: string) =>
     pathname === href || (href !== '/' && pathname.startsWith(href));
 
-  if (authenticated === null) {
+  // Mirror Footer: render nothing while auth state is unknown to avoid a flash
+  // of the wrong links before the API resolves.
+  if (loading) {
     return null;
   }
 
@@ -65,13 +57,16 @@ export function TopMenu() {
           ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          {authenticated ? (
+          {isAuthenticated ? (
             <>
               <span className="hidden sm:inline text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                Signed in
+                Signed in as {user?.name ?? 'user'}
               </span>
               <button
-                onClick={handleLogout}
+                onClick={() => {
+                  void logout();
+                  router.push('/login');
+                }}
                 aria-label="Log out"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-neutral-700 hover:text-primary hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800 transition-colors duration-200 active:scale-95"
               >

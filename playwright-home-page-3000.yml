@@ -1,0 +1,121 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e138]:
+      - generic [ref=f1e139]:
+        - link "Albumcito Facilito" [ref=f1e140] [cursor=pointer]:
+          - /url: ""
+        - navigation "Primary Navigation" [ref=f1e144]:
+          - link "Home" [ref=f1e145] [cursor=pointer]:
+            - /url: ""
+          - link "Popular Stickers" [ref=f1e146] [cursor=pointer]:
+            - /url: popular-stickers
+          - link "About" [ref=f1e147] [cursor=pointer]:
+            - /url: about
+        - generic [ref=f1e148]:
+          - link "Log in" [ref=f1e149] [cursor=pointer]:
+            - /url: login
+          - link "Sign up" [ref=f1e150] [cursor=pointer]:
+            - /url: signup
+          - button "Favorites" [ref=f1e151]
+          - button "Toggle dark mode" [ref=f1e154]
+    - main [ref=f1e3]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e6]: 2025 Collector’s Edition
+        - heading "Cody’s Sticker Albums" [level=1] [ref=f1e10]
+        - paragraph [ref=f1e14]: Explore curated sticker books from every adventure, trip, and matchday. Collect rare editions and track your favorite moments.
+        - button "Get a random sticker" [ref=f1e16]
+      - region "Your Collections" [ref=f1e20]:
+        - generic [ref=f1e21]:
+          - heading "Your Collections" [level=2] [ref=f1e22]
+          - generic [ref=f1e23]: 3 active albums
+        - generic [ref=f1e24]:
+          - article [ref=f1e25]:
+            - generic [ref=f1e26]:
+              - 'img "Álbum de Cody: Aventuras" [ref=f1e27]'
+              - generic [ref=f1e28]: 0 stickers
+            - generic [ref=f1e29]:
+              - generic [ref=f1e30]:
+                - link [ref=f1e36] [cursor=pointer]:
+                  - /url: album/1
+                  - 'heading "Álbum de Cody: Aventuras" [level=3] [ref=f1e37]'
+                - paragraph [ref=f1e38]: La primera colección de pegatinas de Cody.
+              - link "Open album" [ref=f1e39] [cursor=pointer]:
+                - /url: album/1
+          - article [ref=f1e43]:
+            - generic [ref=f1e44]:
+              - 'img "Álbum de Cody: Viajes" [ref=f1e45]'
+              - generic [ref=f1e46]: 0 stickers
+            - generic [ref=f1e47]:
+              - generic [ref=f1e48]:
+                - link [ref=f1e53] [cursor=pointer]:
+                  - /url: album/2
+                  - 'heading "Álbum de Cody: Viajes" [level=3] [ref=f1e54]'
+                - paragraph [ref=f1e55]: Cody viaja por el mundo.
+              - link "Open album" [ref=f1e56] [cursor=pointer]:
+                - /url: album/2
+          - article [ref=f1e60]:
+            - generic [ref=f1e61]:
+              - 'img "Álbum de Cody: Deportes" [ref=f1e62]'
+              - generic [ref=f1e63]: 0 stickers
+            - generic [ref=f1e64]:
+              - generic [ref=f1e65]:
+                - link [ref=f1e71] [cursor=pointer]:
+                  - /url: album/3
+                  - 'heading "Álbum de Cody: Deportes" [level=3] [ref=f1e72]'
+                - paragraph [ref=f1e73]: Cody y sus deportes favoritos.
+              - link "Open album" [ref=f1e74] [cursor=pointer]:
+                - /url: album/3
+      - region "Featured Stickers" [ref=f1e78]:
+        - generic [ref=f1e80]:
+          - heading "Featured Stickers" [level=2] [ref=f1e81]
+          - paragraph [ref=f1e82]: Community favorites from Cody’s latest packs
+        - generic [ref=f1e83]:
+          - generic [ref=f1e84]:
+            - img "Summit Compass" [ref=f1e86]
+            - generic [ref=f1e87]:
+              - generic [ref=f1e88]:
+                - heading "Summit Compass" [level=3] [ref=f1e89]
+                - paragraph [ref=f1e90]: "Aventuras • #014"
+              - button "128" [ref=f1e91]
+          - generic [ref=f1e95]:
+            - img "First Class Stamp" [ref=f1e97]
+            - generic [ref=f1e98]:
+              - generic [ref=f1e99]:
+                - heading "First Class Stamp" [level=3] [ref=f1e100]
+                - paragraph [ref=f1e101]: "Viajes • #007"
+              - button "245" [ref=f1e102]
+          - generic [ref=f1e106]:
+            - img "Golden Cup" [ref=f1e108]
+            - generic [ref=f1e109]:
+              - generic [ref=f1e110]:
+                - heading "Golden Cup" [level=3] [ref=f1e111]
+                - paragraph [ref=f1e112]: "Deportes • #001"
+              - button "312" [ref=f1e113]
+          - generic [ref=f1e117]:
+            - img "Night Campfire" [ref=f1e119]
+            - generic [ref=f1e120]:
+              - generic [ref=f1e121]:
+                - heading "Night Campfire" [level=3] [ref=f1e122]
+                - paragraph [ref=f1e123]: "Aventuras • #021"
+              - button "189" [ref=f1e124]
+  - generic [ref=f1e130]:
+    - generic [ref=f1e131]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=f1e134]
+  - alert [ref=f1e156]
+  - contentinfo [ref=f1e157]:
+    - generic [ref=f1e158]:
+      - generic [ref=f1e159]:
+        - link "Albumcito Facilito" [ref=f1e160] [cursor=pointer]:
+          - /url: ""
+        - paragraph [ref=f1e164]: © 2026 Albumcito Facilito. All rights reserved.
+      - navigation "Footer Navigation" [ref=f1e165]:
+        - link "Home" [ref=f1e166] [cursor=pointer]:
+          - /url: ""
+        - link "Popular Stickers" [ref=f1e167] [cursor=pointer]:
+          - /url: popular-stickers
+        - link "About" [ref=f1e168] [cursor=pointer]:
+          - /url: about
+        - link "Log in" [ref=f1e169] [cursor=pointer]:
+          - /url: login
+        - link "Sign up" [ref=f1e170] [cursor=pointer]:
+          - /url: signup

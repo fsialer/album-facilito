@@ -4,49 +4,10 @@ import { useEffect, useState } from 'react';
 import {
   fetchTopStickers,
   fetchLikedAlbums,
-  likeSticker,
-  unlikeSticker,
   likeAlbum,
   unlikeAlbum,
 } from '@/lib/api';
-
-interface StickerCardProps {
-  sticker: { id: number; number: number; likeCount: number };
-  albumId: number;
-}
-
-function StickerCard({ sticker, albumId }: StickerCardProps) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(sticker.likeCount ?? 0);
-
-  async function handleLike() {
-    if (liked) {
-      const { likeCount } = await unlikeSticker(albumId, sticker.id);
-      setLiked(false);
-      setLikeCount(likeCount);
-    } else {
-      const { likeCount } = await likeSticker(albumId, sticker.id);
-      setLiked(true);
-      setLikeCount(likeCount);
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-center gap-1 transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-md">
-      <button
-        onClick={handleLike}
-        className={`aspect-square rounded-lg flex items-center justify-center font-medium transition-colors transition-transform duration-200 active:scale-95 ${
-          liked
-            ? 'border-2 border-emerald-500 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
-            : 'border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
-        }`}
-      >
-        {sticker.number}
-      </button>
-      <span className="text-xs text-zinc-500 dark:text-zinc-400">{likeCount} like{likeCount === 1 ? '' : 's'}</span>
-    </div>
-  );
-}
+import { StickerCard } from '@/app/components/sticker-card';
 
 interface AlbumCardProps {
   album: { id: number; title: string; likeCount: number };
@@ -125,7 +86,7 @@ export function EngagementSections() {
         ) : (
           topStickers.map((sticker) => (
             <li key={sticker.id}>
-              <StickerCard sticker={sticker} albumId={sticker.albumId} />
+              <StickerCard sticker={sticker} />
             </li>
           ))
         )}

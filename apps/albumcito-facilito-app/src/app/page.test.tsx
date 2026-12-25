@@ -2,12 +2,15 @@ import { render, screen } from '@testing-library/react';
 import { act, Suspense } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import Home from './page';
+import { AuthProvider } from '@/app/components/auth-provider';
 
 vi.mock('@/lib/api', () => ({
   fetchAlbums: vi.fn(),
   fetchTopStickers: vi.fn(() => Promise.resolve([])),
+  fetchRandomSticker: vi.fn(() => Promise.resolve({ id: 1, albumId: 1, number: 1 })),
   fetchLikedAlbums: vi.fn(() => Promise.resolve([])),
   isAuthenticated: vi.fn(() => Promise.resolve(false)),
+  me: vi.fn(() => Promise.reject(new Error('not authenticated'))),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -26,9 +29,11 @@ beforeEach(() => {
 async function renderHome() {
   await act(async () => {
     render(
-      <Suspense fallback="Loading…">
-        <Home />
-      </Suspense>
+      <AuthProvider>
+        <Suspense fallback="Loading…">
+          <Home />
+        </Suspense>
+      </AuthProvider>,
     );
   });
 }

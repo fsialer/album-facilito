@@ -33,10 +33,10 @@ describe('engagement API', () => {
 
     const result = await fetchTopStickers();
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/top-stickers`, {
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/top-stickers`,
+      expect.objectContaining({ cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual(stickers);
   });
 
@@ -50,10 +50,10 @@ describe('engagement API', () => {
 
     const result = await fetchRandomSticker();
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/random-sticker`, {
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/random-sticker`,
+      expect.objectContaining({ cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual(sticker);
   });
 
@@ -67,10 +67,10 @@ describe('engagement API', () => {
 
     const result = await fetchLikedAlbums();
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/top-liked-albums`, {
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/top-liked-albums`,
+      expect.objectContaining({ cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual(albums);
   });
 
@@ -83,11 +83,10 @@ describe('engagement API', () => {
 
     const result = await likeAlbum(1);
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/1/like`, {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/1/like`,
+      expect.objectContaining({ method: 'POST', cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual({ likeCount: 3 });
   });
 
@@ -100,11 +99,10 @@ describe('engagement API', () => {
 
     const result = await unlikeAlbum(1);
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/1/unlike`, {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/1/unlike`,
+      expect.objectContaining({ method: 'POST', cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual({ likeCount: 1 });
   });
 
@@ -117,11 +115,10 @@ describe('engagement API', () => {
 
     const result = await likeSticker(1, 5);
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/1/stickers/5/like`, {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/1/stickers/5/like`,
+      expect.objectContaining({ method: 'POST', cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual({ likeCount: 2 });
   });
 
@@ -134,11 +131,10 @@ describe('engagement API', () => {
 
     const result = await unlikeSticker(1, 5);
 
-    expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/albums/1/stickers/5/unlike`, {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'include',
-    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${API_URL}/albums/1/stickers/5/unlike`,
+      expect.objectContaining({ method: 'POST', cache: 'no-store', credentials: 'include' }),
+    );
     expect(result).toEqual({ likeCount: 0 });
   });
 });

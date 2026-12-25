@@ -19,22 +19,20 @@ beforeEach(() => {
 
 describe('AlbumStickers', () => {
   it('renders a sticker per sticker with its number once the collection loads', async () => {
-    vi.mocked(fetchMyStickers).mockResolvedValue([]);
-    render(<AlbumStickers stickers={stickers} />);
+    render(<AlbumStickers stickers={stickers} ownedStickerIds={[]} />);
     await waitFor(() => expect(screen.getByText('1')).toBeInTheDocument());
     expect(screen.getByText('6')).toBeInTheDocument();
   });
 
   it('renders skeleton cards while the collection is loading', () => {
-    render(<AlbumStickers stickers={stickers} />);
+    render(<AlbumStickers stickers={stickers} ownedStickerIds={[]} loading />);
     expect(screen.getByText('Loading your collection…')).toBeInTheDocument();
     const grid = screen.getByRole('list');
     expect(grid.querySelectorAll('.animate-pulse')).toHaveLength(6);
   });
 
   it('marks owned stickers and shows missing ones', async () => {
-    vi.mocked(fetchMyStickers).mockResolvedValue([{ id: 1, albumId: 1, number: 1 }]);
-    render(<AlbumStickers stickers={stickers} />);
+    render(<AlbumStickers stickers={stickers} ownedStickerIds={[1]} />);
     await waitFor(() => expect(screen.getByText('Owned')).toBeInTheDocument());
     expect(screen.getByText('Missing')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('1 of 2 collected')).toBeInTheDocument());

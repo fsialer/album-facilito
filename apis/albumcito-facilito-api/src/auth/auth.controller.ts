@@ -3,15 +3,15 @@ import {
   Post,
   Body,
   Get,
-  Req,
+  Request,
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import type { AuthenticatedRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { CreateUserDto, LoginDto } from '../users/user.dto.js';
-
-const TOKEN_COOKIE = 'token';
+import { TOKEN_COOKIE, COOKIE_OPTIONS, COOKIE_MAX_AGE } from '../common/cookie.constant.js';
 
 @Controller('auth')
 export class AuthController {
@@ -34,15 +34,13 @@ export class AuthController {
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(TOKEN_COOKIE, {
-      httpOnly: true,
-      sameSite: 'lax',
-      domain: 'localhost',
+      ...COOKIE_OPTIONS,
     });
     return { ok: true };
   }
 
   @Get('me')
-  async me(@Req() req: Request) {
+  async me(@Request() req: AuthenticatedRequest) {
     const token = req.cookies?.[TOKEN_COOKIE];
     if (!token) {
       throw new UnauthorizedException('Not authenticated');
@@ -58,9 +56,7 @@ export class AuthController {
 
 function setAuthCookie(res: Response, token: string): void {
   res.cookie(TOKEN_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    domain: 'localhost',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    ...COOKIE_OPTIONS,
+    maxAge: COOKIE_MAX_AGE,
   });
 }

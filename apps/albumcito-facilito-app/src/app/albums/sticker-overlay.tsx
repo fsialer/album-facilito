@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
+import { OwnedMissingBadge } from '@/app/components/owned-missing-badge';
 
 interface StickerOverlayProps {
   open: boolean;
@@ -56,11 +57,7 @@ export function StickerOverlay({ open, stickerNumber, isOwned = false, onClose }
         </button>
         <div className="flex items-center gap-3 mb-4 pr-10">
           <span className="text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white">#{number}</span>
-          {isOwned ? (
-            <span className="bg-teal-100 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-700/60 text-teal-900 dark:text-teal-300 rounded-lg px-2.5 py-1 text-xs font-medium">
-              Owned
-            </span>
-          ) : null}
+          <OwnedMissingBadge owned={isOwned} />
         </div>
         <h2 className="text-3xl font-bold text-zinc-900 dark:text-white tracking-tight" id="sticker-overlay-title">
           Cody&apos;s Sticker #{stickerNumber}

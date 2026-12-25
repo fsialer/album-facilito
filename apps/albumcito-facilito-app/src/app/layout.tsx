@@ -1,5 +1,8 @@
 import './globals.css';
 import { Footer } from '@/app/components/footer';
+import { AuthProvider } from '@/app/components/auth-provider';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export const viewport = {
   title: "Cody's Albums",
@@ -11,7 +14,7 @@ export const metadata = {
     template: '%s — Albumcito Facilito',
     default: "Cody's Sticker Album Collection",
   },
-  metadataBase: new URL('http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({
@@ -22,8 +25,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body>
-        {children}
-        <Footer />
+        <AuthProvider>
+          {children}
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

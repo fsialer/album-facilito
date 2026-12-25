@@ -1,8 +1,7 @@
 import { notFound } from 'next/navigation';
-import { fetchAlbum, fetchAlbumStickers } from '@/lib/api';
+import { fetchAlbum, fetchAlbumStickers, fetchMyStickers } from '@/lib/api';
 import type { Album, Sticker } from '@/lib/api';
 import { AlbumStickers } from '@/app/albums/album-stickers';
-import { ShareButton } from '@/app/albums/share-button';
 import { TopMenu } from '@/app/components/top-menu';
 import { collections_bookmark as CollectionsBookmark, auto_awesome as AutoAwesome } from '@/icons';
 
@@ -40,6 +39,16 @@ export default async function AlbumPage({
     notFound();
   }
 
+  // Fetch the user's collection to determine which stickers are owned.
+  let ownedStickerIds: number[] = [];
+  try {
+    const owned = await fetchMyStickers();
+    ownedStickerIds = owned.map((sticker) => sticker.id);
+  } catch {
+    // Not authenticated or no collection yet — treat all stickers as missing.
+    ownedStickerIds = [];
+  }
+
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-background-light dark:bg-background-dark text-primary dark:text-white font-display antialiased transition-colors duration-200">
       <TopMenu />
@@ -54,7 +63,7 @@ export default async function AlbumPage({
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-primary dark:text-white flex items-center gap-3 flex-wrap">
               <CollectionsBookmark className="w-6 h-6 sm:w-8 sm:h-8 text-primary dark:text-white" />
               <span>{album.title}</span>
-            </h1>            
+            </h1>
           </div>
         </section>
 
@@ -68,7 +77,7 @@ export default async function AlbumPage({
               {stickers.length} stickers
             </span>
           </div>
-          <AlbumStickers stickers={stickers} />
+          <AlbumStickers stickers={stickers} ownedStickerIds={ownedStickerIds} />
         </section>
       </main>
     </div>

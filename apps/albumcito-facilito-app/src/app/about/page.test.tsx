@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { act, Suspense } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import AboutPage from './page';
+import { AuthProvider } from '@/app/components/auth-provider';
 
 vi.mock('next/link', () => {
   const Link = ({ children, href }: { children: React.ReactNode; href: string }) => (
@@ -18,9 +19,11 @@ vi.mock('next/navigation', () => ({
 async function renderAbout() {
   await act(async () => {
     render(
-      <Suspense fallback="Loading…">
-        <AboutPage />
-      </Suspense>,
+      <AuthProvider>
+        <Suspense fallback="Loading…">
+          <AboutPage />
+        </Suspense>
+      </AuthProvider>,
     );
   });
 }
