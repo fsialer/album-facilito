@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import {
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
+  StickerNotFoundException,
+  StickerAlreadyOwnedException,
+} from '../common/exceptions/index.js';
 import { CollectionsController } from './collections.controller.js';
 import { CollectionsService } from './collections.service.js';
 import { Sticker } from '../albums/album.dto.js';
@@ -67,19 +67,19 @@ describe('CollectionsController', () => {
       expect(mockService.addSticker).toHaveBeenCalledWith('user-1', 1);
     });
 
-    it('propagates NotFoundException when the sticker does not exist', async () => {
-      mockService.addSticker.mockRejectedValue(new NotFoundException('Sticker not found'));
+    it('propagates StickerNotFoundException when the sticker does not exist', async () => {
+      mockService.addSticker.mockRejectedValue(new StickerNotFoundException(999));
 
       await expect(controller.add('user-1', { stickerId: 999 })).rejects.toThrow(
-        NotFoundException,
+        StickerNotFoundException,
       );
     });
 
-    it('propagates ConflictException when the sticker is already owned', async () => {
-      mockService.addSticker.mockRejectedValue(new ConflictException('Already owned'));
+    it('propagates StickerAlreadyOwnedException when the sticker is already owned', async () => {
+      mockService.addSticker.mockRejectedValue(new StickerAlreadyOwnedException(1));
 
       await expect(controller.add('user-1', { stickerId: 1 })).rejects.toThrow(
-        ConflictException,
+        StickerAlreadyOwnedException,
       );
     });
   });

@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsNumber, IsPositive } from 'class-validator';
+import { VALIDATION_MESSAGES } from '../common/validation-messages.js';
 
 /**
  * DTO for adding a sticker to a user's collection.
@@ -7,8 +8,8 @@ import { IsNotEmpty, IsNumber, IsPositive } from 'class-validator';
  * so the global ValidationPipe can validate and transform the request body.
  */
 export class AddStickerDto {
-  @IsNotEmpty({ message: 'stickerId is required' })
-  @IsNumber({}, { message: 'stickerId must be a number' })
-  @IsPositive({ message: 'stickerId must be a positive number' })
+  @IsNotEmpty({ message: VALIDATION_MESSAGES.stickerId.required })
+  @IsNumber({}, { message: VALIDATION_MESSAGES.stickerId.mustBeNumber })
+  @IsPositive({ message: VALIDATION_MESSAGES.stickerId.mustBePositive })
   stickerId!: number;
 }

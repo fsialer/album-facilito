@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { signToken, verifyToken } from './jwt.util.js';
 import { CreateUserDto, LoginDto } from '../users/user.dto.js';
+import { InvalidCredentialsException, UserNotFoundException } from '../common/exceptions/index.js';
 
 interface AuthTokens {
   token: string;
@@ -33,7 +34,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthTokens> {
     const user = await this.usersService.validatePassword(dto.email, dto.password);
     if (!user) {
-      throw new NotFoundException('Invalid email or password');
+      throw new InvalidCredentialsException();
     }
 
     const token = signToken({
@@ -60,7 +61,7 @@ export class AuthService {
     const payload = verifyToken(token);
     const user = this.usersService.findById(payload.sub);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new UserNotFoundException(payload.sub);
     }
 
     return {

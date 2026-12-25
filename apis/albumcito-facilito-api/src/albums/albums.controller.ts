@@ -3,10 +3,13 @@ import {
   Get,
   Post,
   Param,
-  NotFoundException,
 } from '@nestjs/common';
 import { AlbumsService } from './albums.service.js';
 import { Album, Sticker } from './album.dto.js';
+import {
+  AlbumNotFoundException,
+  StickerNotFoundException,
+} from '../common/exceptions/index.js';
 
 @Controller('albums')
 export class AlbumsController {
@@ -23,10 +26,10 @@ export class AlbumsController {
   }
 
   @Get('random-sticker')
-  findRandomSticker(): Sticker | { message: string } {
+  findRandomSticker(): Sticker {
     const sticker = this.albumsService.findRandomSticker();
     if (!sticker) {
-      return { message: 'No stickers available' };
+      throw new StickerNotFoundException('random');
     }
     return sticker;
   }
@@ -40,20 +43,16 @@ export class AlbumsController {
   findOne(@Param('id') id: string): Album {
     const albumId = Number(id);
     if (!Number.isFinite(albumId)) {
-      throw new NotFoundException(`Invalid album id: ${id}`);
+      throw new AlbumNotFoundException(`Invalid album id: ${id}`);
     }
-    const album = this.albumsService.findOne(albumId);
-    if (!album) {
-      throw new NotFoundException(`Album with id ${albumId} not found`);
-    }
-    return album;
+    return this.albumsService.findOne(albumId);
   }
 
   @Get(':id/stickers')
   findStickers(@Param('id') id: string): Sticker[] {
     const albumId = Number(id);
     if (!Number.isFinite(albumId)) {
-      throw new NotFoundException(`Invalid album id: ${id}`);
+      throw new AlbumNotFoundException(`Invalid album id: ${id}`);
     }
     return this.albumsService.findStickersByAlbum(albumId);
   }
@@ -62,11 +61,11 @@ export class AlbumsController {
   likeAlbum(@Param('id') id: string): { likeCount: number } {
     const albumId = Number(id);
     if (!Number.isFinite(albumId)) {
-      throw new NotFoundException(`Invalid album id: ${id}`);
+      throw new AlbumNotFoundException(`Invalid album id: ${id}`);
     }
     const ok = this.albumsService.likeAlbum(albumId);
     if (!ok) {
-      throw new NotFoundException(`Album with id ${albumId} not found`);
+      throw new AlbumNotFoundException(`Album with id ${albumId} not found`);
     }
     return { likeCount: this.albumsService.findOne(albumId)!.likeCount ?? 0 };
   }
@@ -75,43 +74,49 @@ export class AlbumsController {
   unlikeAlbum(@Param('id') id: string): { likeCount: number } {
     const albumId = Number(id);
     if (!Number.isFinite(albumId)) {
-      throw new NotFoundException(`Invalid album id: ${id}`);
+      throw new AlbumNotFoundException(`Invalid album id: ${id}`);
     }
     const ok = this.albumsService.unlikeAlbum(albumId);
     if (!ok) {
-      throw new NotFoundException(`Album with id ${albumId} not found`);
+      throw new AlbumNotFoundException(`Album with id ${albumId} not found`);
     }
     return { likeCount: this.albumsService.findOne(albumId)!.likeCount ?? 0 };
   }
 
   @Post(':id/stickers/:stickerId/like')
-  likeSticker(@Param('id') id: string, @Param('stickerId') stickerId: string): {
-    likeCount: number;
-  } {
+  likeSticker(
+    @Param('id') id: string,
+    @Param('stickerId') stickerId: string,
+  ): { likeCount: number } {
     const albumId = Number(id);
     const sId = Number(stickerId);
     if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
-      throw new NotFoundException('Invalid album or sticker id');
+      throw new AlbumNotFoundException('Invalid album or sticker id');
     }
     const ok = this.albumsService.likeSticker(sId, albumId);
     if (!ok) {
-      throw new NotFoundException(`Sticker with id ${sId} not found in album ${albumId}`);
+      throw new StickerNotFoundException(
+        `Sticker with id ${sId} not found in album ${albumId}`,
+      );
     }
     return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
   }
 
   @Post(':id/stickers/:stickerId/unlike')
-  unlikeSticker(@Param('id') id: string, @Param('stickerId') stickerId: string): {
-    likeCount: number;
-  } {
+  unlikeSticker(
+    @Param('id') id: string,
+    @Param('stickerId') stickerId: string,
+  ): { likeCount: number } {
     const albumId = Number(id);
     const sId = Number(stickerId);
     if (!Number.isFinite(albumId) || !Number.isFinite(sId)) {
-      throw new NotFoundException('Invalid album or sticker id');
+      throw new AlbumNotFoundException('Invalid album or sticker id');
     }
     const ok = this.albumsService.unlikeSticker(sId, albumId);
     if (!ok) {
-      throw new NotFoundException(`Sticker with id ${sId} not found in album ${albumId}`);
+      throw new StickerNotFoundException(
+        `Sticker with id ${sId} not found in album ${albumId}`,
+      );
     }
     return { likeCount: this.albumsService.findSticker(sId)!.likeCount ?? 0 };
   }

@@ -1,7 +1,12 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AlbumsService } from '../albums/albums.service.js';
 import { UsersService } from '../users/users.service.js';
 import { Sticker } from '../albums/album.dto.js';
+import {
+  StickerNotFoundException,
+  StickerAlreadyOwnedException,
+  UserNotFoundException,
+} from '../common/exceptions/index.js';
 
 /**
  * In-memory record of which stickers each user owns.
@@ -32,7 +37,7 @@ export class CollectionsService {
   addSticker(userId: string, stickerId: number): Sticker[] {
     const sticker = this.albumsService.findSticker(stickerId);
     if (!sticker) {
-      throw new NotFoundException(`Sticker with id ${stickerId} not found`);
+      throw new StickerNotFoundException(stickerId);
     }
 
     if (!ownedStickers[userId]) {
@@ -40,7 +45,7 @@ export class CollectionsService {
     }
 
     if (ownedStickers[userId].has(stickerId)) {
-      throw new ConflictException(`Sticker ${stickerId} is already in the collection`);
+      throw new StickerAlreadyOwnedException(stickerId);
     }
 
     const isFirstSticker = ownedStickers[userId].size === 0;
@@ -61,7 +66,7 @@ export class CollectionsService {
   getOnboardingStatus(userId: string) {
     const user = this.usersService.findById(userId);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new UserNotFoundException(userId);
     }
 
     const durationMs =

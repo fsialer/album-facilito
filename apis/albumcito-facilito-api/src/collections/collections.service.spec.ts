@@ -2,7 +2,11 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { CollectionsService } from './collections.service.js';
 import { AlbumsService } from '../albums/albums.service.js';
 import { UsersService } from '../users/users.service.js';
-import { NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  StickerNotFoundException,
+  StickerAlreadyOwnedException,
+  UserNotFoundException,
+} from '../common/exceptions/index.js';
 
 describe('CollectionsService', () => {
   let albumsService: AlbumsService;
@@ -57,13 +61,17 @@ describe('CollectionsService', () => {
       expect(stickers.map((s) => s.id).sort()).toEqual([1, 2]);
     });
 
-    it('throws NotFoundException for a non-existent sticker', () => {
-      expect(() => collectionsService.addSticker(userId, 999)).toThrow(NotFoundException);
+    it('throws StickerNotFoundException for a non-existent sticker', () => {
+      expect(() => collectionsService.addSticker(userId, 999)).toThrow(
+        StickerNotFoundException,
+      );
     });
 
-    it('throws ConflictException when the sticker is already owned', () => {
+    it('throws StickerAlreadyOwnedException when the sticker is already owned', () => {
       collectionsService.addSticker(userId, 1);
-      expect(() => collectionsService.addSticker(userId, 1)).toThrow(ConflictException);
+      expect(() => collectionsService.addSticker(userId, 1)).toThrow(
+        StickerAlreadyOwnedException,
+      );
     });
   });
 
@@ -107,9 +115,9 @@ describe('CollectionsService', () => {
       expect(status.durationMs).toBeNull();
     });
 
-    it('throws NotFoundException for a non-existent user', () => {
+    it('throws UserNotFoundException for a non-existent user', () => {
       expect(() => collectionsService.getOnboardingStatus('no-such-user')).toThrow(
-        NotFoundException,
+        UserNotFoundException,
       );
     });
   });

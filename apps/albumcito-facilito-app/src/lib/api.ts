@@ -93,7 +93,16 @@ async function request(path: string, options: RequestInit = {}): Promise<unknown
         );
       }
 
-      return res.json();
+      const body = await res.json();
+
+      // Unwrap the backend's success response envelope: { data, timestamp }.
+      // All successful endpoints now return the payload under `data`. If the
+      // body is not an envelope (e.g. a handler returning undefined), return it
+      // as-is so nothing downstream breaks.
+      if (typeof body === 'object' && body !== null && 'data' in body) {
+        return body.data;
+      }
+      return body;
     } catch (error) {
       if (error instanceof ApiError && !error.isServerError && !error.isTimeout) {
         // Don't retry client errors (4xx except 429/5xx) or non-retryable errors

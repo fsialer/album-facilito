@@ -25,14 +25,25 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     let statusCode = 500;
     let message = 'Internal server error';
+    const extra: Record<string, unknown> = {};
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      message =
-        typeof exceptionResponse === 'string'
-          ? exceptionResponse
-          : (exceptionResponse as { message?: string }).message ?? exception.message;
+      if (typeof exceptionResponse === 'string') {
+        message = exceptionResponse;
+      } else if (exceptionResponse && typeof exceptionResponse === 'object') {
+        const responseObj = exceptionResponse as Record<string, unknown>;
+        message = (responseObj.message ?? exception.message) as string;
+        // Preserve extra fields (e.g. `errors` from validation exceptions)
+        // without letting them override the standard fields below.
+        const { message: _message, ...rest } = responseObj;
+        // `_message` is intentionally unused; `message` was extracted above.
+        void _message;
+        Object.assign(extra, rest);
+      } else {
+        message = exception.message;
+      }
     } else if (exception instanceof Error) {
       this.logger.error(exception.stack);
       message =
@@ -42,6 +53,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     response.status(statusCode).json({
+      ...extra,
       statusCode,
       message,
       timestamp: new Date().toISOString(),

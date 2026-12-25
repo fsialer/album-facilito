@@ -4,6 +4,8 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { validationExceptionFactory } from './common/pipes/validation-exception.factory.js';
 
 const JWT_SECRET_DEV_FALLBACK = 'albumcito-dev-secret-change-me-in-production';
 
@@ -34,14 +36,20 @@ async function bootstrap() {
 
   // Global validation pipe: validates and transforms request bodies into DTO
   // instances, strips non-whitelisted properties, and rejects invalid payloads
-  // with a 400 Bad Request before they reach the controller.
+  // with a 400 Bad Request before they reach the controller. Validation errors
+  // use the standard error shape plus structured per-field `errors` details.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: validationExceptionFactory,
     }),
   );
+
+  // Global response interceptor: wraps every successful response in the
+  // standard `{ data, timestamp }` envelope.
+  app.useGlobalInterceptors(new ResponseInterceptor());
 
   await app.listen(process.env.PORT ?? 3001);
 }
