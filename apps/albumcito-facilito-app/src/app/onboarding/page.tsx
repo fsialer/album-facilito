@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { addStickerToCollection, fetchAlbumStickers, me } from '@/lib/api';
+import { useAuth } from '@/app/components/auth-provider';
 import { check_circle as CheckCircle } from '@/icons';
 
 /** The default starter album used during onboarding. */
@@ -11,6 +12,7 @@ const STARTER_ALBUM_ID = 1;
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { refreshUser, refreshStickers } = useAuth();
   const [stickers, setStickers] = useState<{ id: number; number: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
@@ -35,6 +37,10 @@ export default function OnboardingPage() {
       await addStickerToCollection(stickerId);
       setAdded(true);
       const user = await me();
+      // Sync the AuthProvider so the dashboard recognizes the authenticated
+      // session and renders the freshly added sticker in the collection.
+      await refreshUser();
+      await refreshStickers();
       router.push(`/${user.name}`);
     } catch (err) {
       setError(
