@@ -1,34 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { isAuthenticated, logout } from '@/lib/api';
+import { useAuth } from '@/app/components/auth-provider';
+import { NAV_LINKS } from '@/app/components/top-menu';
 import { collections_bookmark as CollectionsBookmark } from '@/icons';
 
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/popular-stickers', label: 'Popular Stickers' },
-  { href: '/about', label: 'About' },
-] as const;
-
 export function Footer() {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const { isAuthenticated, logout, loading } = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
-    isAuthenticated().then(setAuthenticated);
-  }, []);
+  // Render nothing while auth state is unknown to avoid a flash
+  // of the wrong links before the API resolves.
+  if (loading) {
+    return null;
+  }
 
   async function handleLogout() {
     await logout();
     router.push('/login');
-  }
-
-  // Mirror TopMenu: render nothing while auth state is unknown to avoid a flash
-  // of the wrong links before the API resolves.
-  if (authenticated === null) {
-    return null;
   }
 
   return (
@@ -56,7 +46,7 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
-          {authenticated ? (
+          {isAuthenticated ? (
             <button
               onClick={handleLogout}
               aria-label="Log out"

@@ -22,6 +22,10 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Test runner**: vitest (`vitest run`)
 - **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
 - **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3001`.
+
+### Cookie security
+
+The auth cookie (`token`) is set with `httpOnly: true`, `sameSite: 'lax'`, and `path: '/'`. The `secure` flag is enabled only when `NODE_ENV === 'production'`, so the cookie travels over HTTPS in production. When deploying to production, ensure the API is served over HTTPS and that `NODE_ENV=production` is set; otherwise the cookie will not be marked `secure` and could be sent over plain HTTP.
 - **Onboarding**: every user has an `onboarding` field (`boolean | null`, set to `false` on account creation) plus `createdAt` and `onboardingCompletedAt` timestamps (`number | null`). When a user adds their first sticker, `onboardingCompletedAt` is stamped and the creation→first-sticker duration is computed as `onboardingCompletedAt - createdAt`.
 - **Linter**: ESLint 9 flat config (`eslint.config.cjs`)
 - **Formatter**: Prettier (`.prettierrc`)
@@ -43,6 +47,32 @@ The API listens on `PORT` (env var) or defaults to `3001`. Entry point: `src/mai
 ## Project conventions
 
 - Keep API contracts (routes, request/response shapes, error format) documented here or in a Postman collection beside the code.
+
+### Error format
+
+All error responses follow a standardized shape produced by the global `HttpExceptionFilter` (`src/common/http-exception.filter.ts`):
+
+```json
+{
+  "statusCode": 401,
+  "message": "Not authenticated",
+  "timestamp": "2026-12-24T21:58:00.000Z",
+  "path": "/collections/me"
+}
+```
+
+Fields:
+
+| Field | Description |
+|-------|-------------|
+| `statusCode` | HTTP status code of the response (e.g. `400`, `401`, `404`, `409`, `500`) |
+| `message` | Human-readable error message |
+| `timestamp` | ISO 8601 timestamp when the error occurred |
+| `path` | Request path that triggered the error |
+
+HTTP exceptions (`HttpException` subclasses) preserve their original `statusCode` and `message`. Non-HTTP exceptions are mapped to `500` with `message: "Internal server error"` in production to avoid leaking internal stack traces; in development the original `exception.message` is shown.
+
+Changes to status codes, message wording, or the error shape require a matching update in `apps/albumcito-facilito-app`.
 - Changes that affect the frontend (new fields, renamed endpoints, new status codes) require a matching update in `apps/albumcito-facilito-app`.
 - Add tests for new endpoints and run them before pushing.
 - Add new API behaviors as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
@@ -83,7 +113,7 @@ collections/       # User sticker collection module
   bdd/             # Cucumber.js step definitions
     step-definitions/  # album.steps.ts, auth.steps.ts, collections.steps.ts, engagement.steps.ts
 features/          # Gherkin feature files
-  album.feature, albums.feature, auth.feature, onboarding.feature, engagement.feature
+  album.feature, albums.feature, auth.feature, collections.feature, onboarding.feature, engagement.feature
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.

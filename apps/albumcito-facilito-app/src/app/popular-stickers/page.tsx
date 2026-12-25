@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { fetchTopStickers } from '@/lib/api';
-import { StickerCard } from '@/app/popular-stickers/sticker-card';
+import { StickerCard } from '@/app/components/sticker-card';
 import { TopMenu } from '@/app/components/top-menu';
 import { arrow_back_ios_new as ArrowBackIosNew } from '@/icons';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 // Popular stickers come from the external API at request time; never prerender
 // this route statically so the build never depends on the backend being up.
@@ -11,6 +13,20 @@ export const revalidate = 0;
 export const metadata = {
   title: 'Popular Stickers — Albumcito Facilito',
   description: "The most liked stickers in Cody&apos;s collection.",
+  openGraph: {
+    title: 'Popular Stickers — Albumcito Facilito',
+    description: "The most liked stickers in Cody&apos;s collection.",
+    type: 'website',
+    url: `${SITE_URL}/popular-stickers`,
+    images: [
+      {
+        url: `${SITE_URL}/og/popular-stickers`,
+        width: 1200,
+        height: 630,
+        alt: 'Popular Stickers',
+      },
+    ],
+  },
 };
 
 export default async function PopularStickersPage() {

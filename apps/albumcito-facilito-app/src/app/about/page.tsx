@@ -10,9 +10,25 @@ import {
   info as Info,
 } from '@/icons';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+
 export const metadata = {
   title: 'About — Albumcito Facilito',
   description: 'Learn about Albumcito Facilito and how to collect Cody’s sticker albums.',
+  openGraph: {
+    title: 'About — Albumcito Facilito',
+    description: 'Learn about Albumcito Facilito and how to collect Cody’s sticker albums.',
+    type: 'website',
+    url: `${SITE_URL}/about`,
+    images: [
+      {
+        url: `${SITE_URL}/og/about`,
+        width: 1200,
+        height: 630,
+        alt: 'About Albumcito Facilito',
+      },
+    ],
+  },
 };
 
 export default function AboutPage() {

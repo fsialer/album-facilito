@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import type { SignOptions, VerifyOptions } from 'jsonwebtoken';
 
+// Fallback solo para desarrollo local. En producción NO se debe usar este valor:
+// define JWT_SECRET con un secreto fuerte antes de desplegar.
 const JWT_SECRET = process.env.JWT_SECRET ?? 'albumcito-dev-secret-change-me-in-production';
 const DEFAULT_EXPIRES_IN = '7d';
 

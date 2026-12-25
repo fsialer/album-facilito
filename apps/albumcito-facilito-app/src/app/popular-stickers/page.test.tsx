@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/api', () => ({
   fetchTopStickers: vi.fn(),
   isAuthenticated: vi.fn(() => Promise.resolve(false)),
+  me: vi.fn(() => Promise.reject(new Error('not authenticated'))),
 }));
 vi.mock('next/link', () => {
   const Link = ({ children, href }: { children: React.ReactNode; href: string }) => (
@@ -20,15 +21,18 @@ vi.mock('next/navigation', () => ({
 
 import { fetchTopStickers } from '@/lib/api';
 import PopularStickersPage from './page';
+import { AuthProvider } from '@/app/components/auth-provider';
 
 const mockFetchTopStickers = vi.mocked(fetchTopStickers);
 
 async function renderPopularStickers() {
   await act(async () => {
     render(
-      <Suspense fallback="Loading…">
-        <PopularStickersPage />
-      </Suspense>,
+      <AuthProvider>
+        <Suspense fallback="Loading…">
+          <PopularStickersPage />
+        </Suspense>
+      </AuthProvider>,
     );
   });
 }

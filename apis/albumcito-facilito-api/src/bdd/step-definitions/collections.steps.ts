@@ -1,21 +1,41 @@
 import { Given, When, Then } from '@cucumber/cucumber';
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { UnauthorizedException } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../../auth/auth.guard.js';
 import { CollectionsController } from '../../collections/collections.controller.js';
 import { CollectionsService } from '../../collections/collections.service.js';
 import { AlbumsService } from '../../albums/albums.service.js';
 import { AuthController } from '../../auth/auth.controller.js';
 import { AuthService } from '../../auth/auth.service.js';
 import { UsersService } from '../../users/users.service.js';
+import { verifyToken } from '../../auth/jwt.util.js';
 import { strict as assert } from 'node:assert';
+
+/**
+ * Simula el decorador @UserId(): extrae el userId de request.user
+ * o lanza UnauthorizedException si no hay usuario autenticado.
+ * Los tests BDD llaman al controller directamente (sin el pipeline de NestJS),
+ * por lo que necesitamos replicar aquí lo que haría el decorador.
+ */
+function extractUserId(req: AuthenticatedRequest): string {
+  if (!req.user) {
+    throw new UnauthorizedException('Not authenticated');
+  }
+  return req.user.userId;
+}
 
 let collectionsController: CollectionsController;
 let response: unknown = null;
 let statusCode = 200;
 let token: string | null = null;
+let userId: string | null = null;
 let cookieSet: string | null = null;
 
-function mockReq(cookies?: Record<string, string>) {
-  return { cookies } as unknown as Request;
+function mockReq(cookies?: Record<string, string>, userIdParam?: string): AuthenticatedRequest {
+  return {
+    cookies,
+    user: userIdParam ? { userId: userIdParam } : undefined,
+  } as unknown as AuthenticatedRequest;
 }
 
 function mockRes() {
@@ -39,6 +59,7 @@ Given('the collections API is running', () => {
   response = null;
   statusCode = 200;
   token = null;
+  userId = null;
   cookieSet = null;
 });
 
@@ -66,13 +87,27 @@ Given('I am authenticated as {string}', async (email: string) => {
     }
   }
   token = cookieSet ?? null;
+  if (token) {
+    try {
+      const payload = verifyToken(token) as { sub?: string };
+      userId = payload.sub ?? null;
+    } catch {
+      userId = null;
+    }
+  } else {
+    userId = null;
+  }
 });
 
 Given('I already own sticker {int}', async (stickerId: number) => {
   assert.ok(collectionsController, 'the collections API is not running');
   assert.ok(token, 'no authenticated user');
+  assert.ok(userId, 'no authenticated user id');
   try {
-    await collectionsController.add(mockReq({ token }), { stickerId });
+    await collectionsController.add(
+      extractUserId(mockReq({ token }, userId)),
+      { stickerId },
+    );
   } catch {
     // Already owned — that is the state we want.
   }
@@ -81,7 +116,7 @@ Given('I already own sticker {int}', async (stickerId: number) => {
 When('I request my owned stickers without a token', async () => {
   assert.ok(collectionsController, 'the collections API is not running');
   try {
-    response = await collectionsController.mine(mockReq({}));
+    response = await collectionsController.mine(extractUserId(mockReq({})));
     statusCode = 200;
   } catch (e) {
     response = e;
@@ -92,8 +127,9 @@ When('I request my owned stickers without a token', async () => {
 When('I request my owned stickers', async () => {
   assert.ok(collectionsController, 'the collections API is not running');
   assert.ok(token, 'no authenticated user');
+  assert.ok(userId, 'no authenticated user id');
   try {
-    response = await collectionsController.mine(mockReq({ token }));
+    response = await collectionsController.mine(extractUserId(mockReq({ token }, userId)));
     statusCode = 200;
   } catch (e) {
     response = e;
@@ -104,8 +140,12 @@ When('I request my owned stickers', async () => {
 When('I add sticker {int} to my collection', async (stickerId: number) => {
   assert.ok(collectionsController, 'the collections API is not running');
   assert.ok(token, 'no authenticated user');
+  assert.ok(userId, 'no authenticated user id');
   try {
-    response = await collectionsController.add(mockReq({ token }), { stickerId });
+    response = await collectionsController.add(
+      extractUserId(mockReq({ token }, userId)),
+      { stickerId },
+    );
     statusCode = 200;
   } catch (e) {
     response = e;
@@ -116,8 +156,11 @@ When('I add sticker {int} to my collection', async (stickerId: number) => {
 When('I request my onboarding status', async () => {
   assert.ok(collectionsController, 'the collections API is not running');
   assert.ok(token, 'no authenticated user');
+  assert.ok(userId, 'no authenticated user id');
   try {
-    response = await collectionsController.onboarding(mockReq({ token }));
+    response = await collectionsController.onboarding(
+      extractUserId(mockReq({ token }, userId)),
+    );
     statusCode = 200;
   } catch (e) {
     response = e;
@@ -128,7 +171,7 @@ When('I request my onboarding status', async () => {
 When('I request my onboarding status without a token', async () => {
   assert.ok(collectionsController, 'the collections API is not running');
   try {
-    response = await collectionsController.onboarding(mockReq({}));
+    response = await collectionsController.onboarding(extractUserId(mockReq({})));
     statusCode = 200;
   } catch (e) {
     response = e;
