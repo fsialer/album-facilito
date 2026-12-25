@@ -21,6 +21,7 @@ It is one of the two pieces of the application, alongside the frontend applicati
 - **Task runner**: turbo (root `turbo.json`)
 - **Test runner**: vitest (`vitest run`)
 - **BDD/Gherkin**: Cucumber.js (`@cucumber/cucumber`) + **tsx** for feature specs under `features/*.feature` and step definitions under `src/bdd/step-definitions/`, executed through vitest (`vitest run`).
+- **API documentation**: Swagger/OpenAPI via `@nestjs/swagger` + `swagger-ui-express`. Mounted at `/docs` (e.g. `http://localhost:3001/docs`) in `src/main.ts`. See the Swagger section below.
 - **Authentication**: JWT in httpOnly cookies; passwords hashed with bcryptjs. Env var `JWT_SECRET` (dev fallback provided). API listens on `PORT` (env var) or defaults to `3001`.
 
 ### Cookie security
@@ -106,6 +107,22 @@ Validation wording is centralized in `src/common/validation-messages.ts` (`VALID
 - `src/users/user.dto.ts`: `CreateUserDto`, `LoginDto` (+ `User` entity)
 - `src/collections/collection.dto.ts`: `AddStickerDto`
 
+### Swagger / OpenAPI documentation
+
+The API exposes an interactive Swagger UI generated from NestJS/Swagger decorators.
+
+- **Dependencies**: `@nestjs/swagger` (runtime), `swagger-ui-express` (runtime), `@types/swagger-ui-express` (dev). Install with `pnpm add @nestjs/swagger swagger-ui-express` and `pnpm add -D @types/swagger-ui-express`.
+- **Setup**: `src/main.ts` builds a `DocumentBuilder` (title "Albumcito Facilito API", version `1.0.0`, cookie auth scheme for the `token` cookie) and calls `SwaggerModule.createDocument(app, config)` then `SwaggerModule.setup('/docs', app, document)`.
+- **Mount path**: `/docs` — open `http://localhost:3001/docs` to browse the interactive UI. The same document is used to serve the OpenAPI spec.
+- **Decorators**: All controllers and DTOs carry Swagger decorators:
+  - `@ApiTag` per controller (`api`, `albums`, `auth`, `collections`).
+  - `@ApiOperation`, `@ApiResponse`, `@ApiParam`, `@ApiBody`, `@ApiCookieAuth` on endpoints.
+  - `@ApiProperty` / `@ApiPropertyOptional` on DTOs (`CreateUserDto`, `LoginDto`, `AddStickerDto`, `User`) and on the `Album` / `Sticker` classes (converted from interfaces to classes so schemas are generated).
+- **Response envelope**: successful responses are wrapped by `ResponseInterceptor` in `{ data, timestamp }`; endpoint `type:` declarations document the payload (e.g. `Album`, `[Sticker]`), with the envelope noted in the operation description.
+- **Error responses**: documented with status codes (200, 400, 401, 404, 409) following the standard `{ statusCode, message, timestamp, path }` shape produced by `HttpExceptionFilter`.
+- **Tests**: `src/swagger.spec.ts` (vitest) verifies the document is generated with all paths and schemas. Gherkin feature `features/swagger.feature` + step definitions `src/bdd/step-definitions/swagger.steps.ts` assert the same; both run under `pnpm test`.
+
+
 ### Domain exceptions
 
 Domain exceptions live in `src/common/exceptions/` and extend `DomainException` (base, extends `HttpException`). Each carries a status code and a message:
@@ -131,7 +148,7 @@ Changes to status codes, message wording, or the error/response shape require a 
 
 ```
 src/
-  main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT; wires ValidationPipe exceptionFactory + global ResponseInterceptor
+  main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT; wires ValidationPipe exceptionFactory + global ResponseInterceptor + Swagger/OpenAPI document mounted at /docs
   app.module.ts    # Root NestJS module (imports AlbumsModule)
   app.controller.ts# Example controller with a GET route
   app.service.ts   # Example injectable service
