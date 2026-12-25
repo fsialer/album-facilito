@@ -72,7 +72,55 @@ Fields:
 
 HTTP exceptions (`HttpException` subclasses) preserve their original `statusCode` and `message`. Non-HTTP exceptions are mapped to `500` with `message: "Internal server error"` in production to avoid leaking internal stack traces; in development the original `exception.message` is shown.
 
-Changes to status codes, message wording, or the error shape require a matching update in `apps/albumcito-facilito-app`.
+The filter preserves any extra fields carried on an exception response (e.g. `errors`) without letting them override the standard fields. Validation errors produced by the global `ValidationPipe` (`src/main.ts`, `exceptionFactory`) add a structured `errors` array:
+
+```json
+{
+  "statusCode": 400,
+  "message": "Validation failed",
+  "timestamp": "2026-12-24T21:58:00.000Z",
+  "path": "/collections/me/stickers",
+  "errors": [
+    { "field": "stickerId", "messages": ["stickerId is required"] }
+  ]
+}
+```
+
+### Response envelope (success)
+
+All successful responses are wrapped globally by `ResponseInterceptor` (`src/common/interceptors/response.interceptor.ts`) in a standard envelope:
+
+```json
+{
+  "data": <payload>,
+  "timestamp": "2026-12-24T21:58:00.000Z"
+}
+```
+
+This applies to every endpoint (albums, stickers, collections, auth, onboarding). Handlers returning `undefined` are left untouched.
+
+### Validation messages
+
+Validation wording is centralized in `src/common/validation-messages.ts` (`VALIDATION_MESSAGES`). Request DTOs are classes with class-validator decorators referencing these constants:
+
+- `src/users/user.dto.ts`: `CreateUserDto`, `LoginDto` (+ `User` entity)
+- `src/collections/collection.dto.ts`: `AddStickerDto`
+
+### Domain exceptions
+
+Domain exceptions live in `src/common/exceptions/` and extend `DomainException` (base, extends `HttpException`). Each carries a status code and a message:
+
+| Exception | Status | Message |
+|-----------|--------|---------|
+| `AlbumNotFoundException` | 404 | `Album with id <id> not found` |
+| `StickerNotFoundException` | 404 | `Sticker with id <id> not found` |
+| `UserNotFoundException` | 404 | `User not found` (or `User with id <id> not found`) |
+| `StickerAlreadyOwnedException` | 409 | `Sticker with id <id> is already in the collection` |
+| `InvalidCredentialsException` | 401 | `Invalid email or password` |
+
+Services and controllers throw these consistently. Failed login now returns **401** (previously 404) to avoid user enumeration.
+
+Changes to status codes, message wording, or the error/response shape require a matching update in `apps/albumcito-facilito-app`.
 - Changes that affect the frontend (new fields, renamed endpoints, new status codes) require a matching update in `apps/albumcito-facilito-app`.
 - Add tests for new endpoints and run them before pushing.
 - Add new API behaviors as Gherkin `.feature` files under `features/` with step definitions under `src/bdd/step-definitions/`; they run as part of `pnpm test`.
@@ -83,11 +131,24 @@ Changes to status codes, message wording, or the error shape require a matching 
 
 ```
 src/
-  main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT
+  main.ts          # Bootstrap: NestFactory.create(AppModule), listen on PORT; wires ValidationPipe exceptionFactory + global ResponseInterceptor
   app.module.ts    # Root NestJS module (imports AlbumsModule)
   app.controller.ts# Example controller with a GET route
   app.service.ts   # Example injectable service
   app.controller.spec.ts  # vitest test for the controller
+  common/          # cross-cutting concerns
+    http-exception.filter.ts   # global error filter (standard shape; preserves extra fields like `errors`)
+    validation-messages.ts     # centralized class-validator message constants (VALIDATION_MESSAGES)
+    exceptions/                # domain exceptions (HttpException subclasses)
+      index.ts, domain.exception.ts, album-not-found.exception.ts,
+      sticker-not-found.exception.ts, user-not-found.exception.ts,
+      sticker-already-owned.exception.ts, invalid-credentials.exception.ts
+    interceptors/              # response interceptors
+      response.interceptor.ts  # wraps success in { data, timestamp }
+    pipes/                     # custom pipe factories
+      validation-exception.factory.ts  # ValidationPipe exceptionFactory (400 + per-field errors)
+    cookie.constant.ts
+    user-id.decorator.ts
   albums/          # Albums feature module
     albums.controller.spec.ts  # vitest test for the albums controller
     albums.service.spec.ts   # vitest test for the albums service
@@ -105,15 +166,19 @@ collections/       # User sticker collection module
     collections.module.ts   # CollectionsModule (imports AlbumsModule, UsersModule)
     collections.controller.ts # GET /collections/me, GET /collections/me/onboarding, POST /collections/me/stickers
     collections.service.ts  # in-memory user sticker ownership + onboarding timing event
-    collection.dto.ts       # AddStickerDto interface
-  users/           # Users module
-    users.module.ts    # UsersModule (provides UsersService)
-    users.service.ts   # in-memory user store, findByEmail, create, validatePassword
-    user.dto.ts        # User, CreateUserDto, LoginDto interfaces
+    collection.dto.ts       # AddStickerDto class (class-validator)
+  collections.service.spec.ts  # vitest test for the collections service
+  collections.controller.spec.ts  # vitest test for the collections controller
+users/           # Users module
+  users.module.ts    # UsersModule (provides UsersService)
+  users.service.ts   # in-memory user store, findByEmail, create, validatePassword
+  user.dto.ts        # User, CreateUserDto, LoginDto classes (class-validator)
+  user.dto.spec.ts   # vitest test for the user DTOs
   bdd/             # Cucumber.js step definitions
-    step-definitions/  # album.steps.ts, auth.steps.ts, collections.steps.ts, engagement.steps.ts
+    step-definitions/  # album.steps.ts, auth.steps.ts, collections.steps.ts, engagement.steps.ts, exceptions.steps.ts
+    exceptions.feature.spec.ts  (+ album.feature.spec.ts, auth.feature.spec.ts, collections.feature.spec.ts)
 features/          # Gherkin feature files
-  album.feature, albums.feature, auth.feature, collections.feature, onboarding.feature, engagement.feature
+  album.feature, albums.feature, auth.feature, collections.feature, exceptions.feature, onboarding.feature, engagement.feature
 ```
 
 See the root `CLAUDE.md` for the full product overview and repository layout.

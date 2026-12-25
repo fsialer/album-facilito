@@ -10,9 +10,12 @@
     "src/bdd/step-definitions/collections.steps.ts",
     "--import",
     "src/bdd/step-definitions/engagement.steps.ts",
+    "--import",
+    "src/bdd/step-definitions/exceptions.steps.ts",
     "features/album.feature",
     "features/albums.feature",
     "features/auth.feature",
+    "features/exceptions.feature",
     "features/onboarding.feature",
     "features/engagement.feature"
   ]

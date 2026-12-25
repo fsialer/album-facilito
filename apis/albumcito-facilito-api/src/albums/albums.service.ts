@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Album, Sticker } from './album.dto.js';
+import { AlbumNotFoundException } from '../common/exceptions/index.js';
 
 const ALBUMS: Album[] = [
   {
@@ -60,19 +61,17 @@ export class AlbumsService {
     }));
   }
 
-  findOne(albumId: number): Album | undefined {
+  findOne(albumId: number): Album {
     const album = ALBUMS.find((album) => album.id === albumId);
     if (!album) {
-      throw new NotFoundException(`Album with id ${albumId} not found`);
+      throw new AlbumNotFoundException(albumId);
     }
     return { ...album, likeCount: this.albumLikes.get(albumId) ?? 0 };
   }
 
   findStickersByAlbum(albumId: number): Sticker[] {
-    const album = this.findOne(albumId);
-    if (!album) {
-      throw new NotFoundException(`Album with id ${albumId} not found`);
-    }
+    // Throws AlbumNotFoundException if the album does not exist.
+    this.findOne(albumId);
     return STICKERS.filter((sticker) => sticker.albumId === albumId).map((sticker) => ({
       ...sticker,
       likeCount: this.stickerLikes.get(sticker.id) ?? 0,

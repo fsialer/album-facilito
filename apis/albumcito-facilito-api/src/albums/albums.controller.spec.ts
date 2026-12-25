@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AlbumsController } from './albums.controller.js';
 import { AlbumsService } from './albums.service.js';
+import {
+  AlbumNotFoundException,
+  StickerNotFoundException,
+} from '../common/exceptions/index.js';
 
 describe('AlbumsController engagement endpoints', () => {
   it('GET /albums/top-stickers returns stickers ordered by like count', () => {
@@ -77,14 +81,14 @@ describe('AlbumsController engagement endpoints', () => {
     const service = new AlbumsService();
     const controller = new AlbumsController(service);
 
-    expect(() => controller.likeAlbum('999')).toThrow();
+    expect(() => controller.likeAlbum('999')).toThrow(AlbumNotFoundException);
   });
 
   it('returns 404 for liking a nonexistent sticker', () => {
     const service = new AlbumsService();
     const controller = new AlbumsController(service);
 
-    expect(() => controller.likeSticker('1', '999')).toThrow();
+    expect(() => controller.likeSticker('1', '999')).toThrow(StickerNotFoundException);
   });
 
   it('returns 404 for liking a sticker that does not belong to the given album', () => {
@@ -92,7 +96,7 @@ describe('AlbumsController engagement endpoints', () => {
     const controller = new AlbumsController(service);
 
     // Sticker 7 belongs to album 2, not album 1.
-    expect(() => controller.likeSticker('1', '7')).toThrow();
+    expect(() => controller.likeSticker('1', '7')).toThrow(StickerNotFoundException);
   });
 
   it('returns 404 for unliking a sticker that does not belong to the given album', () => {
@@ -100,14 +104,15 @@ describe('AlbumsController engagement endpoints', () => {
     const controller = new AlbumsController(service);
 
     // Sticker 7 belongs to album 2, not album 1.
-    expect(() => controller.unlikeSticker('1', '7')).toThrow();
+    expect(() => controller.unlikeSticker('1', '7')).toThrow(StickerNotFoundException);
   });
 
   it('returns 404 for liking a sticker through a nonexistent album', () => {
     const service = new AlbumsService();
     const controller = new AlbumsController(service);
 
-    expect(() => controller.likeSticker('999', '1')).toThrow();
+    // Sticker 1 exists but does not belong to album 999 -> StickerNotFoundException.
+    expect(() => controller.likeSticker('999', '1')).toThrow(StickerNotFoundException);
   });
 
   it('GET /albums/random-sticker returns a single sticker', () => {
