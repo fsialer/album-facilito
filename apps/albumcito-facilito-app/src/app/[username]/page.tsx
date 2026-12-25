@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/components/auth-provider';
 import { favorite as Favorite, logout as LogoutIcon } from '@/icons';
@@ -10,12 +11,23 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user, isAuthenticated, logout, stickers, loading, stickersLoading } = useAuth();
 
+  // Redirect to login when the session is resolved and the user is not
+  // authenticated. router.push must not run during render (side effects during
+  // render are disallowed), so the navigation is triggered in an effect.
+  useEffect(() => {
+    if (!loading && !stickersLoading && !isAuthenticated) {
+      router.push('/login');
+    }
+  }, [router, loading, stickersLoading, isAuthenticated]);
+
   if (loading || stickersLoading) {
     return (
       <div className="flex flex-col flex-1 min-h-screen bg-background-light dark:bg-background-dark text-primary dark:text-background-light font-display antialiased">
         <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-10">
           <section className="space-y-4">
-            <h2 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400">Loading state</h2>
+            <h2 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400">
+              Loading state
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 animate-pulse">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/60 p-4 space-y-4">
@@ -36,9 +48,8 @@ export default function DashboardPage() {
     );
   }
 
-  // Not authenticated — redirect to login
+  // Not authenticated — redirect to login (triggered in the effect above).
   if (!isAuthenticated) {
-    router.push('/login');
     return null;
   }
 
@@ -98,7 +109,9 @@ export default function DashboardPage() {
                     <h3 className="font-bold text-teal-900 dark:text-teal-200 text-base">
                       Sticker #{sticker.number}
                     </h3>
-                    <p className="text-xs text-teal-700 dark:text-teal-300 mt-0.5">Collected</p>
+                    <p className="text-xs text-teal-700 dark:text-teal-300 mt-0.5">
+                      Collected
+                    </p>
                   </div>
                 </article>
               ))}
