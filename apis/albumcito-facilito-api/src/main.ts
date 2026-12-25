@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
@@ -50,6 +51,21 @@ async function bootstrap() {
   // Global response interceptor: wraps every successful response in the
   // standard `{ data, timestamp }` envelope.
   app.useGlobalInterceptors(new ResponseInterceptor());
+
+  // Swagger / OpenAPI documentation. Mounted at /docs (e.g.
+  // http://localhost:3001/docs).
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Albumcito Facilito API')
+    .setDescription(
+      'API for Cody\'s sticker album collection. Browse albums and stickers, ' +
+      'track which stickers you own, and manage your collection. ' +
+      'Auth uses an httpOnly cookie named `token`.',
+    )
+    .setVersion('1.0.0')
+    .addCookieAuth('token')
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3001);
 }

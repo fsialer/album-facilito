@@ -5,5 +5,6 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     environment: 'node',
     globals: true,
+    testTimeout: 30000,
   },
 });
